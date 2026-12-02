@@ -638,7 +638,7 @@
   function setBusy(on) { S.busy = on; btnC.disabled = on; btnP.disabled = on; if (btnF) btnF.disabled = on; if (!on) stageEnd(); }   // 13.42 끝나면 전체 화면 진행 화면을 닫음
   /* 13.38(2026.11.24 대표 '좀 너무 간단해서 그래픽이라던지 애니메이션이라던지 좀 더 개선해봐'): 진행 화면에 문서 그림(훑는 빛이 지나가면 AI 패턴 줄이 바뀜) ·
      네 단계 · 조각 점 · 반짝이는 막대. 숫자(i / n)와 막대는 실제로 끝난 조각 수 그대로. 움직임 줄이기 설정이면 멈춘 그림 */
-  var P38 = { hum: ['언어 구조 분석', 'AI 패턴 식별', '자연어 최적화', '원문 정합성 검증'], chk: ['문장 단위 분할', '문맥 기반 판독', 'AI 패턴 판정', '판정 결과 산출'] };
+  var P38 = { hum: ['언어 구조 분석', 'AI 패턴 식별', '자연어 최적화', '원문 정합성 검증'], chk: ['문장 단위 분할', '문맥 기반 판독', 'AI 패턴 판정', '판정 결과 산출'], load: ['문장별 분석 결과 확인 완료', 'AI 패턴 검출 데이터 확인 완료', '문장별 AI 작성률 및 판정 결과 불러오는 중'] };   // 2026.12.02 밤 load: 상세 검사 결과(앞 두 줄은 처음부터 완료)
   /* 13.42(2026.11.25 대표 14:07 '화면이 전환되면서 전체적으로 있어보이게 디자인되어야지 저렇게 하단에 허접하게 하면 안 돼'):
      처리 중에는 화면 전체를 덮는 진행 화면. 13.38 그림(문서 · 훑는 빛 · 네 단계 · 조각 점)을 가운데 크게, 둘레에 진행 고리 · 큰 백분율.
      숫자와 고리 · 막대는 실제로 끝난 조각 수 그대로(한 번에 끝나는 일은 도는 고리). 다 끝나면 '완료' 표시를 잠깐 보이고 결과로,
@@ -648,11 +648,11 @@
     if (stageEl) return stageEl;
     S.stageErr = false;
     var W = [92, 74, 86, 60, 81, 48];
-    var doc = '<div class="hz38-doc hz42-doc" aria-hidden="true">' + W.map(function (w, j) { return '<span class="hz38-ln' + (j % 3 === 1 ? ' f' : '') + '" style="--i:' + j + ';--w:' + w + '%"></span>'; }).join('') + '<span class="hz38-beam"></span><span class="hz38-tag"><span class="dot"></span>' + (k === 'hum' ? 'AI 패턴 제거' : 'AI 패턴 탐지') + '</span></div>';
-    var st = P38[k].map(function (x, j) { return '<li style="--d:' + j + '"><span>' + (j + 1) + '</span>' + x + '</li>'; }).join('');
+    var doc = '<div class="hz38-doc hz42-doc" aria-hidden="true">' + W.map(function (w, j) { return '<span class="hz38-ln' + (j % 3 === 1 ? ' f' : '') + '" style="--i:' + j + ';--w:' + w + '%"></span>'; }).join('') + '<span class="hz38-beam"></span><span class="hz38-tag"><span class="dot"></span>' + (k === 'hum' ? 'AI 패턴 제거' : k === 'load' ? '결과 불러오기' : 'AI 패턴 탐지') + '</span></div>';
+    var st = P38[k].map(function (x, j) { var dn = k === 'load' && j < P38[k].length - 1; return '<li style="--d:' + j + '"' + (k === 'load' ? ' class="' + (dn ? 'dn' : 'go') + '"' : '') + '><span>' + (dn ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : (j + 1)) + '</span>' + x + '</li>'; }).join('');
     var el = document.createElement('div');
-    el.className = 'hz42 hz38-' + k; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'hz42T'); el.setAttribute('aria-describedby', 'hz42S');
-    el.innerHTML = '<div class="hz42-card" tabindex="-1"><span class="hz42-eb"><i></i>' + (k === 'hum' ? '휴머나이징 엔진 가동 중' : 'AI 판별 엔진 가동 중') + '</span>' +
+    el.className = 'hz42 hz38-' + (k === 'load' ? 'chk hz38-load' : k); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'hz42T'); el.setAttribute('aria-describedby', 'hz42S');
+    el.innerHTML = '<div class="hz42-card" tabindex="-1"><span class="hz42-eb"><i></i>' + (k === 'hum' ? '휴머나이징 엔진 가동 중' : k === 'load' ? '상세 검사 결과서 준비' : 'AI 판별 엔진 가동 중') + '</span>' +
       '<div class="hz42-vis"><svg class="hz42-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="54"></circle><circle class="pg" cx="60" cy="60" r="54"></circle></svg>' + doc + '</div>' +
       '<div class="hz42-pct" aria-hidden="true"><b>0</b><small>%</small></div><h2 id="hz42T"></h2><p class="hz42-sub" id="hz42S"></p><ol class="hz38-st hz42-st">' + st + '</ol>' +
       '<div class="hz42-bar"><em></em></div><div class="hz42-ft"><span class="hz38-dots"></span><span class="hz38-pc"></span></div><small class="hz42-nt" hidden></small>' +
@@ -677,7 +677,7 @@
     }, ok ? (RM ? 120 : 480) : 0);
   }
   function prog(label, i, n, sub, nt) {
-    var pct = n ? Math.round(i / n * 100) : 0, k = /낮추|다듬|말투/.test(label) ? 'hum' : 'chk', el = stageOpen(k), one = n <= 1 && i < n;
+    var pct = n ? Math.round(i / n * 100) : 0, k = label === LOAD_T ? 'load' : /낮추|다듬|말투/.test(label) ? 'hum' : 'chk', el = stageOpen(k), one = n <= 1 && i < n;
     if (sub !== undefined || !el.getAttribute('data-s')) { $('.hz42-sub', el).textContent = sub || STAGE_SUB; el.setAttribute('data-s', '1'); }
     if (nt) { var ne = $('.hz42-nt', el); ne.textContent = nt; ne.hidden = false; }
     var h = $('#hz42T', el); if (h.textContent !== label) { h.textContent = label; stat(label); }
@@ -688,7 +688,7 @@
     $('.hz42-bar em', el).style.width = (one ? 36 : Math.max(4, pct)) + '%';
     var dt = $('.hz38-dots', el), pc = $('.hz38-pc', el), m = Math.min(n, 40), on = n ? Math.round(i / n * m) : 0;
     if (dt) dt.innerHTML = n > 1 ? Array.apply(null, Array(m)).map(function (x, j) { return '<span' + (j < on ? ' class="on"' : j === on ? ' class="nx"' : '') + '></span>'; }).join('') : '';
-    if (pc) pc.textContent = n > 1 ? (k === 'hum' ? '언어 패턴 최적화' : 'AI 패턴 판정') + ' (' + i + '/' + n + ')' : '';
+    if (pc) pc.textContent = n > 1 ? (k === 'hum' ? '언어 패턴 최적화' : k === 'load' ? '상세 결과 불러오기' : 'AI 패턴 판정') + ' (' + i + '/' + n + ')' : '';
   }
   function note(msg) { out.innerHTML = '<div class="hz7-prog"><b>' + esc(msg) + '</b></div>'; stat(msg); }
   function stat(t) { var st = document.getElementById('hzStat'); if (st) st.textContent = t || ''; }   // 화면 읽기 프로그램에는 한 줄만 알림
@@ -744,8 +744,8 @@
       var needN = C.parts.filter(function (p) { return !S.cache['c|' + p]; }).length;
       if (needN > S.ps.left) { out.innerHTML = '<div class="hz7-err"><b>남은 횟수가 모자라요</b><span>' + (C.parts.length > 1 ? '이 글은 6,000자씩 ' + C.parts.length + '번으로 나눠 검사해 이용권 ' + needN + '회가 필요합니다.' : '이 글을 검사하려면 이용권 ' + needN + '회가 필요합니다.') + ' 지금 남은 횟수는 ' + S.ps.left + '회입니다.</span><div class="row"><button class="btn btn-p btn-s" type="button" data-buy="best">토큰 충전</button><button class="btn btn-g btn-s" type="button" data-again>무료 검사 결과로 보기</button></div></div>'; S.retry = function () { check(t, { free: true }); }; return Promise.resolve(null); }
     }
-    var lbl = full ? RPT + ' 만드는 중' : 'AI 작성률 무료 검사 중';
-    setBusy(true); prog(lbl, 0, C.parts.length, full && isCr() ? '문장마다 앞뒤 문맥과 함께 AI 글 패턴을 정밀하게 분석하고 결과서를 만듭니다. 처리하지 못하면 토큰은 빠지지 않습니다.' : ''); if (full) runShow('res');
+    var load = full && !!S.res && !S.res.full && S.res.src === t, lbl = full ? (load ? LOAD_T : RPT + ' 만드는 중') : 'AI 작성률 무료 검사 중';   // 2026.12.02 밤: 무료 결과를 상세 결과로 열 때
+    setBusy(true); prog(lbl, 0, C.parts.length, load ? LOAD_NOTE : full && isCr() ? '문장마다 앞뒤 문맥과 함께 AI 글 패턴을 정밀하게 분석하고 결과서를 만듭니다. 처리하지 못하면 토큰은 빠지지 않습니다.' : ''); if (full) runShow('res');
     var done = 0, tnC = tone();   // 13.30 동시에 보내도 진행 표시는 끝난 조각 수, 말투는 시작할 때 값 하나로
     return par(C.parts, function (part, i) {
       var key = 'c|' + part;
@@ -758,7 +758,7 @@
     }).then(function (M) {
       if (JC) JC.ok = true;
       M.src = t; M.C = C; if (!M.full) freeShow(M);
-      S.res = M; S.edits = {}; S.sel = -1; S.side = 'ai'; S.fx = null; S.fxLast = null; box.classList.remove('stale'); renderRes(); histPush('res'); if (M.full && S.wantPdf) { S.wantPdf = false; setTimeout(function () { try { report(); } catch (e) { /* 저장 단추로 */ } }, 600); } collapse(true); setStep(2); outShown(); toOut(); return M;
+      S.res = M; S.edits = {}; S.sel = -1; S.side = 'ai'; S.fx = null; S.fxLast = null; box.classList.remove('stale'); renderRes(); histPush('res'); if (M.full && S.wantPdf) { S.wantPdf = false; setTimeout(function () { try { pdfGet(true); } catch (e) { /* 저장 단추로 */ } }, 600); } collapse(true); setStep(2); outShown(); toOut(); return M;
     }).catch(function (e) { if (JC) JC.fail = true; S.contN = C.parts.filter(function (p) { return !!(full ? S.cache : S.fcache)['c|' + p]; }).length; if (e && e.code === 'FREE_DAY' && !full && S.pass) freeDayPaid(t); else fail(e, function (free) { check(t, { free: free }); }, function () { check(t, opt); }); return null; })
       .then(function (M) { setBusy(false); return M; });
   }
@@ -1023,7 +1023,7 @@
       '<div class="hz7-docw' + (lockDoc ? ' lkd' : '') + '"><div class="hz7-doc" id="hzDoc" tabindex="0" role="region" aria-label="검사한 글">' + docHtml(M) + '</div>' + (lockDoc ? lockHtml(M) : '') + '</div></section>';
     var more = b.key === 'short' ? '' : '<details class="hz12-more"><summary>판정 근거와 자세한 분석</summary><div class="in"><div class="meta">' + chip(b) + '<span>검사 번호 ' + esc(M.cn || '-') + '</span></div>' + whyHtml(b) + scaleFor(M) + statsHtml(M) + anaHtml(M) + tilesHtml(M) + fullHtml(M) +
       '<p class="hz9-est">' + ico('info') + '<span>AI 작성률과 판정은 판별 모델로 계산한 추정값입니다. 증명으로 쓰지 말고, 결과만으로 글쓴이를 단정하지 마세요.</span></p></div></details>';
-    out.innerHTML = '<div class="hz7-res hz9 hz12-res">' + paidBar() + head + notesHtml(M) + sigHtml(M) + doc + nextHtml(M) + more +
+    out.innerHTML = '<div class="hz7-res hz9 hz12-res">' + paidBar() + head + notesHtml(M) + sigHtml(M) + doc + nextHtml(M) + detHtml(M) + more +
       '<p class="hz7-fineprint">' + esc(note) + (/단정하지|판단하지/.test(note) ? '' : ' 결과만으로 다른 사람을 판단하지 마세요.') + '</p></div>';
     if (first) stat('검사 끝. ' + headM(M) + (b.key === 'short' ? '' : ', AI 작성률 ' + M.rate + '퍼센트'));
     if (lockDoc) { var d0 = $('#hzDoc'), s0 = d0 && d0.querySelector('.hz-s.ai:not(.lk)'); if (s0) d0.scrollTop = Math.max(0, s0.offsetTop - d0.offsetTop - 48); }
@@ -1084,7 +1084,7 @@
       '<ul>' + li.map(function (x) { return '<li>' + ico('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div>' +
       '<div class="r"><button class="btn btn-p btn-l" type="button" data-act="humall">' + ico('pen') + '<span>' + (S.pass ? '글 전체 휴머나이징 · ' + tk(cost) + '토큰' : '충전하고 글 전체 휴머나이징') + '</span></button><p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + price + '</p>' +
       (S.pass ? '' : '<p class="hz44-safe">' + ico('lock') + '<span><b>성균관컨설팅 안전결제</b> · 회원가입 없이 · 카드 · 토스페이 · 계좌이체</span></p>') +   // 13.44(2026.11.26 대표 '운영사 · 안전결제는 적절한 위치에, 조잡하지 않게'): 토큰 코드가 없을 때 결제 단추 아래 한 줄
-      (S.pass ? '' : '<button class="btn btn-g" type="button" data-act="humfree">' + freeTaste(t).part + ' 무료로 먼저 보기</button><button type="button" class="hz7-link" data-code data-intent="hum">토큰 코드가 있어요</button>') + rptHtml(M, t) +
+      (S.pass ? '' : '<button class="btn btn-g" type="button" data-act="humfree">' + freeTaste(t).part + ' 무료로 먼저 보기</button><button type="button" class="hz7-link" data-code data-intent="hum">토큰 코드가 있어요</button>') + (M.full ? rptHtml(M, t) : '') +
       '</div></section>';   // 2026.11.22 대표: 휴머나이징 단추 밑에 한 줄, '규정대로 밝히세요' 줄은 자리만 차지해 뺌
   }
   /* 2026.11.22 AIMarker 13.30 과 같게: 토큰 코드가 있으면 다듬기 칸 오른쪽 아래에 결과서 단추. 누르면 토큰이 빠지고 결과서(저장 창)가 바로 열림.
@@ -1092,7 +1092,7 @@
   function rptHtml(M, t) {
     if (!S.pass) return '';
     /* 2026.11.22 대표: '결과서 받기'는 휴머나이징 뒤에 또 돈을 내라는 것처럼 보여 'AI 작성률 상세 진단'(선택 사항)으로. 빠지는 토큰은 그대로 적음 */
-    if (M.full) return '<div class="rpt"><button class="btn btn-g btn-l" type="button" data-act="report">' + ico('file') + '<span>상세 진단 결과 다시 저장</span></button><p class="price">이미 받은 상세 진단이라 토큰이 빠지지 않습니다.</p></div>';
+    if (M.full) return '<div class="rpt"><button class="btn btn-g btn-l" type="button" data-act="report">' + ico('file') + '<span>상세 검사 결과서 PDF 다운로드</span></button><p class="price">이미 받은 상세 검사 결과라 토큰이 빠지지 않습니다.</p></div>';
     var rc = chkCost(chunk(t).parts.filter(function (p) { return p; }));
     return '<div class="rpt"><button class="btn btn-g btn-l" type="button" data-act="fullcheck" data-pdf>' + ico('file') + '<span>AI 작성률 상세 진단' + (isCr() && rc ? ' · ' + tk(rc) + '토큰' : '') + '</span></button>' +
       '<p class="price"><span class="lead">AI 작성 구간을 상세히 확인하세요. (선택 사항)</span>' + (isCr() ? (rc ? '남은 토큰에서 ' + tk(rc) + '토큰이 빠집니다.' : '600자 이하 글이라 토큰이 빠지지 않습니다.') : '') + '</p></div>';
@@ -1113,7 +1113,7 @@
   }
   function actsHtml(M) {   // 토큰 결과의 아래 단추(무료는 ③ 다듬기 칸에)
     if (!M.full) return '';
-    return '<div class="hz7-acts">' + (M.band.key === 'short' ? '' : '<button class="btn btn-p" type="button" data-act="report">' + ico('file') + '<span>결과상세내역서 저장(PDF)</span></button>') + '<button class="btn btn-g" type="button" data-act="hum">휴머나이징</button><button class="btn btn-g" type="button" data-act="recheck">다시 검사' + (function () { var rc = reCost(cur()); return rc ? ' · ' + tkw(rc) : ''; })() + '</button></div>';
+    return '<div class="hz7-acts">' + (M.band.key === 'short' ? '' : '<button class="btn btn-p" type="button" data-act="report">' + ico('file') + '<span>결과확인서 PDF 다운로드</span></button>') + '<button class="btn btn-g" type="button" data-act="hum">휴머나이징</button><button class="btn btn-g" type="button" data-act="recheck">다시 검사' + (function () { var rc = reCost(cur()); return rc ? ' · ' + tkw(rc) : ''; })() + '</button></div>';
   }
   function stamp(d) { d = d || new Date(); var p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 
@@ -1168,7 +1168,7 @@
     if (act === 'recheck') { check(Object.keys(S.edits).length ? buildText() : ta.value, { paid: !!(M && M.full) }); return; }   // 13.30 전체 검사 화면에서만 전체 검사로(단추에 토큰 숫자)
     if (act === 'help') { helper(); return; }
     if (act === 'alts') { alts(); return; }
-    if (act === 'report') { report(); return; }
+    if (act === 'report') { pdfGet(false); return; }   // 2026.12.02 밤: 인쇄 창 대신 PDF 파일(못 받으면 인쇄 창)
     if (act === 'pick') { if (fileIn) fileIn.click(); return; }   // 13.24 빈 글 안내의 '파일 올리기'
     if (act === 'humall') { startHum(); return; }
     if (act === 'humfree') { setStep(3); pro(false, true); return; }
@@ -1237,7 +1237,7 @@
         return merge(rs.map(function (r) { return { aiAfter: r.aiAfter, left: r.left }; }), true, text).then(function (A) {
           var tnote = ''; rs.forEach(function (r) { if (r.toneNote && !tnote) tnote = r.toneNote; });
           A.src = text; S.fx = { kind: 'fix', fallback: S.fallback || false, src: t, text: text, applied: applied, left: left, facts: { total: tot, missing: miss }, beforeRate: before.chars ? Math.round(before.ai / before.chars * 100) : 0, beforeBand: bandBefore(t), after: A, toneNote: tnote };
-          renderFix(); toOut();
+          renderFix(); toOut(); autoFile();
         });
       }).catch(function (e) { if (JF) { JF.fail = true; S.contN = Object.keys(JF.done).length; } fail(e, null, fix); }).then(function () { setBusy(false); });
   }
@@ -1269,7 +1269,7 @@
         rs.forEach(function (r) { applied = applied.concat(r.applied || []); if (r.facts) { tot += r.facts.total || 0; (r.facts.missing || []).forEach(function (x) { if (miss.indexOf(x) < 0) miss.push(x); }); } if (r.ai) { bc += r.ai.chars || 0; ba += r.ai.aiChars || 0; } if (r.stats && r.stats.toneMiss) tmiss += r.stats.toneMiss; if (r.toneNote && !tnote) tnote = r.toneNote; });
         return merge(rs.map(function (r) { return { aiAfter: r.aiAfter }; }), true, text).then(function (A) {
           A.src = text; S.fx = { kind: 'pro', src: t, text: text, applied: applied, left: [], facts: { total: tot, missing: miss }, beforeRate: bc ? Math.round(ba / bc * 100) : 0, beforeBand: bandBefore(t), after: A, tone: tn, variant: S.variant, toneMiss: tmiss, toneNote: tnote };
-          renderFix(); toOut();
+          renderFix(); toOut(); autoFile();
         });
       }).catch(function (e) { J.fail = true; S.contN = Object.keys(J.done).length; fail(e, null, function () { pro(true); }); }).then(function () { setBusy(false); });
   }
@@ -1582,6 +1582,124 @@
      카피휴먼과 같은 문서(assets/cert.js, AMCert): AI 작성률 검사 결과확인서. 1쪽 요약(브랜드 · 검사 정보 · 분석 정보 · 분석 의견 · 패턴 감지 수준 기준 · 확인란),
      2쪽부터 AI 패턴 문장 표시 · AI 생성 패턴 분석. 휴머나이징 · 고치기 권고 같은 말은 넣지 않음. cert.js 를 못 불러오면 아래 예전 내역서 그대로 */
   var CERT_B = {"ko": "한국휴머나이저", "en": "HUMANIZER", "domain": "humanizer.co.kr", "op": "성균관컨설팅", "color": "#0b3d91", "soft": "#e9eff9", "logo": "/assets/img/logo-k.png", "wm": "HUMANIZER", "engine": "한국휴머나이저 판별 엔진", "crit": "한국휴머나이저 판정 기준 1.6"}, CERT_ST = 0;   // 0 아직, 1 불러오는 중, 2 있음, -1 못 불러옴
+  /* 2026.12.02 밤 대표 19:58('같이 다운로드 받게 해야지 왜 2개는 안되는거야?' · 'AIMarker · 한국휴머나이저 · 한국휴머나이징 토큰 화면에 같은 상세 검사 결과서 줄'):
+     카피휴먼과 같은 '상세 검사 결과서 PDF 다운로드' 줄(무료 결과의 휴머나이징 칸 아래) · '상세 검사 결과 불러오는 중' 진행 화면 ·
+     결과확인서를 인쇄 창 대신 PDF 파일로 바로 내려받기. 결과확인서 HTML(cert.js AMCert.doc, 그림은 data: 로 바꿔 넣음)을 AIMarker 서버 '카피클린' 배포의
+     am.certpdf(메일 첨부와 같은 변환 · 저장하지 않음)가 PDF 로 바꿔 돌려줌. 토큰 코드가 있어야 하고 토큰은 빠지지 않음. 못 받으면 예전처럼 인쇄 창.
+     휴머나이징이 끝나면 개선본 파일도 저절로 내려받음(내려받기 단추는 그대로) */
+  var PDF_API = 'https://script.google.com/macros/s/AKfycbyxjGaM4T0uijCQtR6RHHfxTvkzdex1aYvqaq3pRy_Xlc2NvPojXdsgoAmrw-3GkURYnw/exec';
+  var LOAD_T = '상세 검사 결과 불러오는 중', LOAD_NOTE = '기존 검사 결과를 기반으로 문장별 상세 분석 정보를 제공합니다.';
+  var PDFS = {}, PDF_RUN = null, IMGS = {};
+  (function () {
+    if (document.getElementById('hz-det-css')) return;
+    var st = document.createElement('style'); st.id = 'hz-det-css';
+    st.textContent = '.hz-det{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:0;padding:20px 24px;border:1px solid var(--ds-line,#e3e8f0);border-radius:var(--r4,16px);background:#fff}' +
+      '.hz-det .t{display:grid;gap:4px;min-width:0;flex:1 1 320px}.hz-det h3{margin:0;font-size:17px;line-height:1.45;font-weight:700;letter-spacing:-.02em;color:var(--ds-ink,#0f172a);word-break:keep-all}' +
+      '.hz-det p{margin:0;font-size:14px;line-height:1.6;color:var(--ds-slate,#5f6b85);word-break:keep-all}' +
+      '.hz-det .hz-det-go{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;height:auto;padding:10px 20px 10px 22px;font-size:15.5px;font-weight:700;white-space:normal;text-align:center;line-height:1.35}' +
+      '.hz-det .hz-det-go .ico{width:18px;height:18px;flex:none;transition:transform .2s}.hz-det .hz-det-go:hover .ico{transform:translateX(2px)}' +
+      '@media (max-width:760px){.hz-det{padding:16px 18px}.hz-det .hz-det-go{width:100%}}' +
+      '.hz42.hz38-load .hz42-st li{animation:none}.hz42.hz38-load .hz42-st li.dn{color:#0e8a5f;border-color:#bfe3d0;background:#effaf4}' +
+      '.hz42.hz38-load .hz42-st li.dn span{background:#0e8a5f;color:#fff}.hz42.hz38-load .hz42-st li.dn span svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}' +
+      '.hz42.hz38-load .hz42-st li.go{color:var(--ds-blue-600,#2563eb);border-color:var(--ds-blue-600,#2563eb);background:var(--ds-blue-50,#eef4ff);animation:hzdetnow 1.6s ease-in-out infinite}' +
+      '@keyframes hzdetnow{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.2)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.12)}}@media (prefers-reduced-motion:reduce){.hz42.hz38-load .hz42-st li.go{animation:none}}' +
+      '.hz-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));padding:12px 18px;border-radius:12px;background:rgba(15,23,42,.92);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);word-break:keep-all;text-align:center}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  function toast(m) {
+    var o = document.querySelector('.hz-toast'); if (o && o.parentNode) o.parentNode.removeChild(o);
+    var t = document.createElement('div'); t.className = 'hz-toast'; t.setAttribute('role', 'status'); t.textContent = m;
+    document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
+  }
+  function detHtml(M) {   // 무료 결과: 휴머나이징 칸 아래 '상세 검사 결과서 PDF 다운로드'(누르면 토큰 검사 → 끝나면 PDF 저절로)
+    if (M.full || M.band.key === 'short') return '';
+    var c = chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })), n = nAi(M), show = !S.pass || isCr();
+    return '<section class="hz-det" aria-labelledby="hzDetT"><div class="t"><h3 id="hzDetT">상세 검사 결과서 PDF 다운로드</h3><p>' + (n ? 'AI 패턴으로 검출된 ' + n2(n) + '개 문장의 세부 분석 결과를 확인하세요.' : '문장별 AI 점수와 검출 위치까지 세부 분석 결과를 확인하세요.') + '</p></div>' +
+      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 검사 결과 열람하기' + (show && c ? ' · ' + tk(c) + '토큰' : '') + '</span>' + ico('arrow') + '</button></section>';
+  }
+  function autoFile() {   // 휴머나이징(토큰)이 끝나면 개선본 파일을 저절로 내려받음
+    var F = S.fx; if (!F || !F.text || !window.AMTextIn || F.dl) return; F.dl = 1;
+    setTimeout(function () { if (S.fx === F) { try { getFile(outKind(F.src)); } catch (e) { /* 단추로 받음 */ } } }, 600);
+  }
+  function b64Blob(b, type) { var bin = atob(b), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], { type: type }); }
+  function saveAs(blob, name) {
+    try { if (window.AMTextIn && typeof AMTextIn.save === 'function') { AMTextIn.save(blob, name); return; } } catch (e) { /* 아래로 */ }
+    var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+  }
+  function certLib() {
+    if (window.AMCert && AMCert.doc) return Promise.resolve(window.AMCert);
+    return new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = '/assets/cert.js?v=20261202e';
+      sc.onload = function () { if (window.AMCert && AMCert.doc) { CERT_ST = 2; ok(window.AMCert); } else no(new Error('cert')); };
+      sc.onerror = function () { no(new Error('cert')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function certData(M, by) {   // certGo 의 결과확인서 자료와 같음(madeBy 만 더함)
+    var b = M.band, n = nAi(M), segN = M.segs.length || M.segN, now = new Date(), lvl = { hi: 0, mid: 0, low: 0 };
+    var sents = (M.sentences || []).map(function (s) { var g = lvOf(s); if (g >= 3) lvl.hi++; else if (g === 2) lvl.mid++; else if (g === 1) lvl.low++; return { t: s.t, para: s.para, p: s.p, ai: g > 0 ? 1 : 0, g: g > 0 ? g : 0, lock: s.lock && !M.full }; });
+    return {
+      no: M.cn || AMCert.makeNo('AM', sents.map(function (x) { return x.t || ''; }).join(' '), now), doc: (S.docName || '붙여 넣은 글'), user: { code: S.pass || '', email: '' },
+      chars: M.chars, noSp: 1, n: M.n, rate: M.rate, band: { key: b.key }, stats: { aiN: n, hi: lvl.hi, mid: lvl.mid, low: lvl.low, segN: segN, segAi: M.segAi },
+      checkedAt: stamp(M.at ? new Date(M.at) : now), issuedAt: stamp(now), engine: 'DET ' + ((String(M.v || '').match(/^\d+\.\d+/) || ['1.4'])[0]), critName: CERT_B.crit,
+      thr: { risk: J.RISK_RATE, unfit: J.UNFIT_RATE, mid: J.MID }, opinion: M.opinion || [], sentences: sents, feat: M.feat || [], madeBy: by || ''
+    };
+  }
+  function imgData(u) {   // 결과확인서 그림을 data: 로(서버는 바깥 주소를 읽지 않음). SVG 는 PDF 변환기가 못 그릴 수 있어 PNG(높이 120px)로
+    if (IMGS[u]) return Promise.resolve(IMGS[u]);
+    return fetch(u, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('img'); return r.blob(); }).then(function (bl) {
+      if (!bl || !bl.size || bl.size > 800 * 1024) throw new Error('img');
+      if (!/svg/i.test(bl.type || '') && !/\.svg(\?|$)/i.test(u)) return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { var d = String(fr.result || ''); if (/^data:image\/(png|jpe?g|gif|webp)/i.test(d)) ok(d); else no(new Error('img')); }; fr.onerror = function () { no(fr.error); }; fr.readAsDataURL(bl); });
+      return bl.text().then(function (t) {
+        var m = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(t), H = 120, W = Math.max(1, Math.round((m ? +m[1] : 400) / (m ? +m[2] : 100) * H));
+        t = t.replace(/<svg\b([^>]*)>/, function (a, at) { return '<svg' + at.replace(/\s(width|height)="[^"]*"/g, '') + ' width="' + W + '" height="' + H + '">'; });
+        var url = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
+        return new Promise(function (ok, no) {
+          var im = new Image();
+          im.onload = function () { try { var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H); URL.revokeObjectURL(url); ok(c.toDataURL('image/png')); } catch (e) { no(e); } };
+          im.onerror = function () { URL.revokeObjectURL(url); no(new Error('img')); };
+          im.src = url;
+        });
+      });
+    }).then(function (d) { IMGS[u] = d; return d; });
+  }
+  function inlineImgs(h) {
+    var L = [], re = /\ssrc="([^"]+)"/g, m;
+    while ((m = re.exec(h))) if (!/^(data:|#)/i.test(m[1]) && L.indexOf(m[1]) < 0) L.push(m[1]);
+    return Promise.all(L.map(function (u) { return imgData(u.replace(/&amp;/g, '&')).then(function (d) { return [u, d]; }, function () { return [u, '']; }); })).then(function (R) {
+      R.forEach(function (x) { h = x[1] ? h.split(' src="' + x[0] + '"').join(' src="' + x[1] + '"') : h.replace(new RegExp('<img[^>]*\\ssrc="' + x[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>', 'g'), ''); });
+      return h;
+    });
+  }
+  function pdfPost(body, ms) {
+    var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, ms || 120000) : 0;
+    return fetch(PDF_API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function pdfName() { var b = String(S.docName || '').replace(/\.[a-z0-9]+$/i, '').replace(/_개선본$/, '').trim().slice(0, 60) || CERT_B.ko; return b + '_AI작성률검사_결과확인서.pdf'; }
+  function pdfGet(auto) {   // 결과확인서 PDF 파일 내려받기. 못 받으면 예전 인쇄 창(report)
+    var M = S.res; if (!M || !M.full) return;
+    var key = (M.cn || '') + '|' + (M.chars || 0), name = pdfName();
+    if (PDFS[key]) { saveAs(PDFS[key], name); toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); return; }
+    if (!S.pass || !window.fetch || !window.Blob || !window.Promise) { report(); return; }
+    if (PDF_RUN) return;
+    var busy = function (on) { [].forEach.call(out.querySelectorAll('[data-act="report"]'), function (x) { x.disabled = on; }); };
+    busy(true); toast(auto ? '상세 검사 결과서 PDF를 준비하고 있어요. 잠시 뒤 저절로 내려받아집니다.' : '결과확인서 PDF를 만드는 중이에요.');
+    PDF_RUN = certLib().then(function (AM) { return inlineImgs(AM.doc(certData(M, 'dl'), CERT_B)); })
+      .then(function (h) {
+        if (!h || h.length > 3800000) throw new Error('cert');
+        return pdfPost({ action: 'am.certpdf', _o: location.hostname, cid: cid(), pass: S.pass, cert: { name: name, html: h } }, 120000);
+      })
+      .then(function (r) {
+        if (!r || !r.ok || !r.b64) throw r || new Error('pdf');
+        PDFS[key] = b64Blob(r.b64, 'application/pdf'); saveAs(PDFS[key], name);
+        toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); stat('결과확인서 PDF를 내려받았습니다');
+      })
+      .catch(function () { var o = document.querySelector('.hz-toast'); if (o && o.parentNode) o.parentNode.removeChild(o); report(); })
+      .then(function () { PDF_RUN = null; busy(false); });
+  }
   function certGo(M) {
     if (CERT_ST < 0) return false;
     if (!window.AMCert) {
