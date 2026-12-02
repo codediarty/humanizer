@@ -601,7 +601,7 @@
       (d.chatList || []).forEach(function (c) { var o = chatM[c.name] = chatM[c.name] || { name: c.name, n: 0, t: c.t }; o.n += c.n; });
       (d.feat || []).forEach(function (f) { var o = fagg[f.cat] = fagg[f.cat] || { cat: f.cat, name: f.name, segs: 0, n: 0, tags: [], why: f.why, lock: 0 }; o.segs += f.segs; o.n += f.n; if (f.lock) o.lock = 1; (f.tags || []).forEach(function (t) { if (o.tags.indexOf(t) < 0 && o.tags.length < 3) o.tags.push(t); }); });
       if (d.cn) M.cns.push(d.cn);
-      M.model = d.model || M.model; M.crit = d.crit || M.crit; M.critName = d.critName || M.critName; if (d.note && (d.ck || !M.ck)) M.note = d.note; if (d.ck) M.ck = 1;   // 13.23 논문 기준으로 잰 조각이 하나라도 있으면 그 안내를 보여 줌 M.verse = M.verse || !!d.verse;
+      M.model = d.model || M.model; M.v = d.v || M.v; M.crit = d.crit || M.crit; M.critName = d.critName || M.critName; if (d.note && (d.ck || !M.ck)) M.note = d.note; if (d.ck) M.ck = 1;   // 13.23 논문 기준으로 잰 조각이 하나라도 있으면 그 안내를 보여 줌 M.verse = M.verse || !!d.verse;
       ((r.before && r.before.cats) || d.cats || []).forEach(function (c) { var o = M.cats[c.cat] = M.cats[c.cat] || { name: c.name, n: 0, ex: [] }; o.n += c.n; });
       (r.paragraphs || []).forEach(function (p) { (p.signals || []).forEach(function (g) { if (g.t) M.sigs.push({ k: k, t: g.t, why: g.why, catKo: g.catKo, cat: g.cat }); }); });
       (r.left || []).forEach(function (g) { if (g.t) M.sigs.push({ k: k, t: g.t, why: g.why, catKo: g.catKo }); });
@@ -1510,7 +1510,7 @@
   function baseName() { var n = (S.src && (!S.src.edited || srcLike(cur())) && S.src.name) || '한국휴머나이저'; return n.replace(/\.[^.]+$/, '').slice(0, 60) || '한국휴머나이저'; }
   function getFile(kind) {
     var F = S.fx; if (!F || !F.text || !window.AMTextIn) return;
-    var name = baseName() + '_휴머나이징', s = S.src, mine = !!(s && srcLike(F.src));
+    var name = baseName() + '_개선본', s = S.src, mine = !!(s && srcLike(F.src));
     var tell = function (m) { var t0 = out.querySelector('.hz12-files .t'); if (!t0) return; var o = t0.querySelector('.more'); if (!o) { o = document.createElement('span'); o.className = 'more'; t0.appendChild(o); } o.textContent = m; };
     var fail = function (e) { stat('파일을 만들지 못했습니다'); tell(''); var m = out.querySelector('.hz12-files .t'); if (m) m.insertAdjacentHTML('beforeend', '<span class="bad">' + esc((e && e.code && e.message) || '파일을 만들지 못했어요. 텍스트로 받거나 복사해 쓰세요.') + '</span>'); };
     var KO = { hwp: '한글', hwpx: '한글', docx: '워드', pdf: 'PDF', txt: '텍스트', md: '텍스트' };
@@ -1577,6 +1577,34 @@
   }
 
   /* ---------- 결과상세내역서(인쇄 · PDF 저장, 결제 뒤에만) ---------- */
+  /* ---------- 2026.12.02 새 결과상세내역서(인쇄 · PDF 저장) ----------
+     대표 11:58 · 12:25 · 12:31 · 12:43('결과확인서 디자인 개선 · 브랜드 · 카피킬러처럼 깔끔하게 · 그대로 제출할 수 있게 · 형제 다 마찬가지'):
+     카피휴먼과 같은 문서(assets/cert.js, AMCert): AI 작성률 검사 결과확인서. 1쪽 요약(브랜드 · 검사 정보 · 분석 정보 · 분석 의견 · 패턴 감지 수준 기준 · 확인란),
+     2쪽부터 AI 패턴 문장 표시 · AI 생성 패턴 분석. 휴머나이징 · 고치기 권고 같은 말은 넣지 않음. cert.js 를 못 불러오면 아래 예전 내역서 그대로 */
+  var CERT_B = {"ko": "한국휴머나이저", "en": "HUMANIZER", "domain": "humanizer.co.kr", "op": "성균관컨설팅", "color": "#0b3d91", "soft": "#e9eff9", "logo": "/assets/img/logo-k.png", "wm": "HUMANIZER", "engine": "한국휴머나이저 판별 엔진", "crit": "한국휴머나이저 판정 기준 1.6"}, CERT_ST = 0;   // 0 아직, 1 불러오는 중, 2 있음, -1 못 불러옴
+  function certGo(M) {
+    if (CERT_ST < 0) return false;
+    if (!window.AMCert) {
+      if (CERT_ST === 1) return true;
+      CERT_ST = 1;
+      var sc = document.createElement('script'); sc.src = '/assets/cert.js?v=20261202e';
+      sc.onload = function () { CERT_ST = window.AMCert ? 2 : -1; report(); };
+      sc.onerror = function () { CERT_ST = -1; report(); };
+      document.head.appendChild(sc);
+      return true;
+    }
+    var b = M.band, n = nAi(M), segN = M.segs.length || M.segN, now = new Date(), lvl = { hi: 0, mid: 0, low: 0 };
+    var sents = (M.sentences || []).map(function (s) { var g = lvOf(s); if (g >= 3) lvl.hi++; else if (g === 2) lvl.mid++; else if (g === 1) lvl.low++; return { t: s.t, para: s.para, p: s.p, ai: g > 0 ? 1 : 0, g: g > 0 ? g : 0, lock: s.lock && !M.full }; });
+    try {
+      AMCert.print({
+        no: M.cn || AMCert.makeNo('AM', sents.map(function (x) { return x.t || ''; }).join(' '), now), doc: (S.docName || '붙여 넣은 글'), user: { code: S.pass || '', email: '' },
+        chars: M.chars, noSp: 1, n: M.n, rate: M.rate, band: { key: b.key }, stats: { aiN: n, hi: lvl.hi, mid: lvl.mid, low: lvl.low, segN: segN, segAi: M.segAi },
+        checkedAt: stamp(M.at ? new Date(M.at) : now), issuedAt: stamp(now), engine: 'DET ' + ((String(M.v || '').match(/^\d+\.\d+/) || ['1.4'])[0]), critName: CERT_B.crit,   /* 서버 판정 기준 이름(AIMarker …) 대신 이 사이트 이름 */
+        thr: { risk: J.RISK_RATE, unfit: J.UNFIT_RATE, mid: J.MID }, opinion: M.opinion || [], sentences: sents, feat: M.feat || []
+      }, CERT_B, { title: CERT_B.ko + '_AI작성률검사_결과확인서_' + stamp(now).replace(/[.: ]/g, '') });
+      return true;
+    } catch (e) { CERT_ST = -1; return false; }
+  }
   function report() {
     var M = S.res; if (!M || !M.full) return;
     var el = document.getElementById('hzReport');
@@ -1589,17 +1617,18 @@
     var bars = (M.feat || []).map(function (f) { return '<div class="rb"><span>' + esc(f.name) + '</span><i><em style="width:' + Math.max(2, f.share) + '%"></em></i><b>' + f.share + '%</b></div>'; }).join('');
     var tiles = M.segs.map(function (g) { return '<span class="rt' + (g.ai ? ' ai' : '') + '"><b>' + pad3(g.no) + '</b>' + g.share + '%</span>'; }).join('');
     var docName = S.docName ? esc(S.docName) : '붙여 넣은 글';
-    el.innerHTML = '<div class="rp8"><header class="rp8-top"><div><small>한국휴머나이저 · humanizer.co.kr</small><h1>AI 작성률 검사 결과상세내역서</h1></div><dl><div><dt>검사 번호</dt><dd>' + esc(M.cn) + '</dd></div><div><dt>발행일</dt><dd>' + esc(stamp(new Date())) + '</dd></div><div><dt>판정 기준</dt><dd>' + esc(M.critName || '한국휴머나이저 판정 기준 1.6') + '</dd></div><div><dt>판별 모델</dt><dd>' + esc(M.model || 'det') + '</dd></div></dl></header>' +
-      '<section class="rp8-sum ' + bandCls(b.key) + '"><div class="g">' + gauge(M.rate, b, { chars: M.chars }) + '</div><div class="j"><p class="hz9-hl">' + stIco(b.key) + '<span>' + esc(headOf(b)) + '</span></p><p class="sub">' + esc(subLine(M)) + '</p><div class="hz9-row"><span class="hz9-lbl">판정</span>' + chip(b) + '</div>' + scaleFor(M) + whyHtml(b) + '</div></section>' +
-      '<table class="rp8-kv"><tr><th>검사한 글</th><td>' + docName + ' · ' + n2(M.chars) + '자(공백 제외) · ' + n2(M.n) + '문장</td><th>' + (isCr() ? '토큰 코드' : '이용권') + '</th><td>' + esc(S.ps ? (S.ps.credit ? (S.ps.biz ? '기업 토큰' : '토큰') : S.ps.name) : '토큰') + '</td></tr><tr><th>AI 검출 글자 수</th><td>' + n2(fChars(M)) + ' / ' + n2(M.chars) + '자(본문의 ' + (M.chars ? Math.round(fChars(M) / M.chars * 100) : 0) + '%, AI 작성률 ' + M.rate + '%)</td><th>AI 검출 구간 수</th><td>' + M.segAi + ' / ' + segN + '구간(' + pct(M.segAi, segN) + '%)</td></tr><tr><th>AI 검출 문장 수</th><td>' + n + ' / ' + n2(M.n) + '문장(' + pct(n, M.n) + '%)</td><th>AI 대화창 흔적</th><td>' + (M.chat ? M.chatList.map(function (c) { return esc(c.name) + ' ' + c.n + '곳'; }).join(', ') : '없음') + '</td></tr></table>' +
-      '<h2>종합 분석 의견</h2><ul class="rp8-op">' + M.opinion.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="rp8-adv ' + bandCls(b.key) + '"><b>' + ({ unfit: '개선 필요', risk: '수정 권고' }[b.key] || '참고') + '</b>' + esc(ADV[b.key] || ADV.short) + '</p>' + (M.opDetail.length ? '<ul class="rp8-fix">' + M.opDetail.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-      (tiles ? '<h2>구간별 검출 현황</h2><div class="rp8-tiles">' + tiles + '</div>' : '') +
+    var secs = (tiles ? '<h2>구간별 검출 현황</h2><div class="rp8-tiles">' + tiles + '</div>' : '') +
       (featRows ? '<h2>01 · AI 문체 특성 프로파일</h2><div class="rp8-bars">' + bars + '</div><table class="rp8-t"><thead><tr><th>특성</th><th>구간 수</th><th>비중</th><th>건수</th><th>예시 표현</th></tr></thead><tbody>' + featRows + '</tbody></table>' : '') +
       '<h2>02 · 통합 원문 전문 분석</h2>' + legendHtml() + legendNote() + '<div class="rp8-doc">' + docH + '</div>' +
       (rows ? '<h2>03 · AI 검출 구간 요약</h2><table class="rp8-t"><thead><tr><th>구간</th><th>글자 수</th><th>AI 글자</th><th>비중</th><th>AI 검출 문장</th><th>주요 특성</th><th>권고</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') +
       '<h2>04 · 문장 판정 분포</h2><div class="rp8-dist"><div class="rd"><i class="ai" style="width:' + pct(n, M.n) + '%"></i></div><p><span><i class="ai"></i>AI 검출 문장 <b>' + n + '문장</b>(' + pct(n, M.n) + '%)</span><span><i></i>표시 없음 <b>' + Math.max(0, M.n - n) + '문장</b></span></p></div>' +
       '<h2>05 · 판정 기준(' + esc(M.critName || '한국휴머나이저 판정 기준 1.6') + ')</h2><ul class="rp8-crit"><li><b>AI 검출 문장</b> 판별 모델이 앞뒤 문장과 함께 보고 매긴 AI 점수가 ' + J.MID + ' 이상인 문장, 또는 ' + J.MID + ' 미만이어도 앞뒤 문맥까지 본 구간 판정에서 AI로 검출된 문장. 결과에는 한 가지 표시(AI 검출)로 나타냄</li><li><b>AI 작성률</b> 문장마다 AI 점수에 따른 AI 가능성(7~92%)을 글자 수(공백 제외)만큼 반영해 더한 값</li>' + (M.ck ? '<li><b>논문 · 연구 글</b> 다른 AI 검사기의 실제 결과확인서와 대조해 맞춘 엄격 기준으로 문장 점수를 매김. 본문 문장만 세므로 목차 · 표 · 참고문헌까지 넣어 나누는 검사기의 수치보다 높게 나올 수 있음</li>' : '') + '<li><b>구간</b> 문단 단위(30자 미만은 다음 문단과 합치고 1,000자를 넘으면 문장 경계에서 나눔). 구간 글자의 ' + J.SEG_AI + '% 이상이 AI 검출 문장이면 검출 구간</li><li><b>부적합(AI 검출됨)</b> 작성률 ' + J.UNFIT_RATE + '% 이상, 또는 검출 구간이 전체의 절반 이상(2구간 이상일 때), 또는 AI 대화창 흔적 1곳 이상</li><li><b>고위험(AI 일부 검출)</b> 작성률 ' + J.RISK_RATE + '% 이상, 또는 검출 구간 1곳 이상, 또는 AI 점수 ' + J.MID + ' 이상 문장 1개 이상</li><li><b>안전(AI 검출 안 됨)</b> 위에 해당하지 않음 · ' + J.SHORT + '자 미만은 판단 보류</li></ul>' +
-      '<footer class="rp8-note">본 결과상세내역서는 참고용 분석 자료이며, 최종 판단은 제출처의 기준과 심사자의 판단에 따릅니다. AI 작성률과 판정은 판별 모델과 정해진 판정 기준으로 계산한 추정값이며 증명이 아니고, 법률 자문이 아닙니다. AI를 사용하지 않았다는 증명서가 아닙니다. 사람이 쓴 글도 높게, AI가 쓴 글도 낮게 나올 수 있으며 다른 검사기와 결과가 다를 수 있습니다. 같은 글을 다시 넣으면 같은 검사 번호와 같은 결과가 나옵니다. 결과만으로 다른 사람을 판단하지 마세요. 글은 저장하지 않으며 이 결과상세내역서는 이용자의 브라우저에서 만들어졌습니다. 한국휴머나이저(humanizer.co.kr) · 운영 성균관컨설팅</footer></div>';
+      '<footer class="rp8-note">본 결과상세내역서는 참고용 분석 자료이며, 최종 판단은 제출처의 기준과 심사자의 판단에 따릅니다. AI 작성률과 판정은 판별 모델과 정해진 판정 기준으로 계산한 추정값이며 증명이 아니고, 법률 자문이 아닙니다. AI를 사용하지 않았다는 증명서가 아닙니다. 사람이 쓴 글도 높게, AI가 쓴 글도 낮게 나올 수 있으며 다른 검사기와 결과가 다를 수 있습니다. 같은 글을 다시 넣으면 같은 검사 번호와 같은 결과가 나옵니다. 결과만으로 다른 사람을 판단하지 마세요. 글은 저장하지 않으며 이 결과상세내역서는 이용자의 브라우저에서 만들어졌습니다. 한국휴머나이저(humanizer.co.kr) · 운영 성균관컨설팅</footer>';
+    if (certGo(M)) return;   // 2026.12.02 새 결과확인서(cert.js). 못 불러오면 아래 예전 내역서
+    el.innerHTML = '<div class="rp8"><header class="rp8-top"><div><small>한국휴머나이저 · humanizer.co.kr</small><h1>AI 작성률 검사 결과상세내역서</h1></div><dl><div><dt>검사 번호</dt><dd>' + esc(M.cn) + '</dd></div><div><dt>발행일</dt><dd>' + esc(stamp(new Date())) + '</dd></div><div><dt>판정 기준</dt><dd>' + esc(M.critName || '한국휴머나이저 판정 기준 1.6') + '</dd></div><div><dt>판별 모델</dt><dd>' + esc(M.model || 'det') + '</dd></div></dl></header>' +
+      '<section class="rp8-sum ' + bandCls(b.key) + '"><div class="g">' + gauge(M.rate, b, { chars: M.chars }) + '</div><div class="j"><p class="hz9-hl">' + stIco(b.key) + '<span>' + esc(headOf(b)) + '</span></p><p class="sub">' + esc(subLine(M)) + '</p><div class="hz9-row"><span class="hz9-lbl">판정</span>' + chip(b) + '</div>' + scaleFor(M) + whyHtml(b) + '</div></section>' +
+      '<table class="rp8-kv"><tr><th>검사한 글</th><td>' + docName + ' · ' + n2(M.chars) + '자(공백 제외) · ' + n2(M.n) + '문장</td><th>' + (isCr() ? '토큰 코드' : '이용권') + '</th><td>' + esc(S.ps ? (S.ps.credit ? (S.ps.biz ? '기업 토큰' : '토큰') : S.ps.name) : '토큰') + '</td></tr><tr><th>AI 검출 글자 수</th><td>' + n2(fChars(M)) + ' / ' + n2(M.chars) + '자(본문의 ' + (M.chars ? Math.round(fChars(M) / M.chars * 100) : 0) + '%, AI 작성률 ' + M.rate + '%)</td><th>AI 검출 구간 수</th><td>' + M.segAi + ' / ' + segN + '구간(' + pct(M.segAi, segN) + '%)</td></tr><tr><th>AI 검출 문장 수</th><td>' + n + ' / ' + n2(M.n) + '문장(' + pct(n, M.n) + '%)</td><th>AI 대화창 흔적</th><td>' + (M.chat ? M.chatList.map(function (c) { return esc(c.name) + ' ' + c.n + '곳'; }).join(', ') : '없음') + '</td></tr></table>' +
+      '<h2>종합 분석 의견</h2><ul class="rp8-op">' + M.opinion.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="rp8-adv ' + bandCls(b.key) + '"><b>' + ({ unfit: '개선 필요', risk: '수정 권고' }[b.key] || '참고') + '</b>' + esc(ADV[b.key] || ADV.short) + '</p>' + (M.opDetail.length ? '<ul class="rp8-fix">' + M.opDetail.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + secs + '</div>';
     var done = function () { document.body.classList.remove('hz7-printing'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     document.body.classList.add('hz7-printing');
