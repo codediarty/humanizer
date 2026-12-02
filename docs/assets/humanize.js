@@ -264,6 +264,7 @@
   function fileLabel() { var s = S.src; return s && (!s.edited || srcLike(cur())) ? s.name + (s.applied || cur() !== s.text ? ' · 고친 글' : '') : '붙여 넣은 글'; }
   function sumActs(noHum) {   // 13.37 검사 결과 위 줄 단추: '뒤로'(사이트 안 이전 화면) + 'AI 작성률 낮추기'(글 전체 휴머나이징과 같음)
     var h = '<button type="button" class="k-btn k-btn-l k-btn-s hz37-back" data-act="sumback">' + ico('back') + '<span>뒤로</span></button>';
+    if (S.res || S.fx) h += '<button type="button" class="k-btn k-btn-l k-btn-s hz37-new" data-act="new" title="글 칸을 비우고 다른 문서를 넣습니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>새 문서</span></button>';   // 2026.12.02 23:19 대표 '새 문서 단추는 어디 있어?'
     if (noHum || S.fx || !S.res) return h;
     var t = Object.keys(S.edits).length ? buildText() : cur(), c = S.pass && isCr() ? ' · ' + tk(humCost(chunk(t).parts)) + '토큰' : '';
     return h + '<button type="button" class="k-btn k-btn-p k-btn-s hz37-hum" data-act="sumhum">' + ico('pen') + '<span>AI 작성률 낮추기' + c + '</span></button>';
@@ -287,6 +288,7 @@
       return;
     }
     var b = e.target.closest('[data-act="edit"], [data-act="new"]'); if (!b || !box.contains(b)) return;
+    if (S.busy) { toast('지금 처리하는 중이에요. 끝난 뒤 새 문서를 넣어 주세요.'); return; }   // 2026.12.02 23:2x
     collapse(false);
     if (b.getAttribute('data-act') === 'new') { ta.value = ''; S.src = null; renderChip(); out.innerHTML = ''; S.res = null; S.fx = null; box.classList.remove('has-out', 'stale'); setStep(1); count(); histSet(null); try { window.dispatchEvent(new Event('am:hz-out')); } catch (x0) { /* 예전 브라우저 */ } }
     try { ta.focus({ preventScroll: true }); } catch (x) { ta.focus(); }
@@ -1177,6 +1179,7 @@
     if (act === 'fix' || act === 'pro' || act === 'hum') { hum(); return; }
     if (act === 'proagain') { S.variant = (S.variant || 0) + 1; hum(true); return; }
     if (act === 'more' && S.fx) { moreFix(); return; }   // 11.23 '더 줄이기'
+    if (act === 'fxcert' && S.fx) { fxCert(); return; }   // 2026.12.02 23:1x '상세 결과서 다운로드'
     if (act === 'usefix' && S.fx) { useFix(); return; }
     if (act === 'copyfix' && S.fx) { if (AM.copy) AM.copy(S.fx.text, b); else if (navigator.clipboard) navigator.clipboard.writeText(S.fx.text); return; }
     if (act === 'backres' && S.res) { if (HV.cur === 'fx' && history.state && history.state.hz === 'fx') { history.back(); return; } S.fxLast = S.fx; S.fx = null; renderRes(); setStep(2); return; }
@@ -1504,6 +1507,10 @@
   function dlTop(F) {   // 11.23 대표: 결과 칸 오른쪽 위에 'AI 작성률 낮춘 파일 다운로드'(파란 단추, 아래 '다듬은 글 받기'의 첫 단추와 같은 파일) · '더 줄이기'(흰 단추, 바꾼 글로 한 번 더 휴머나이징). 19:53 대표 '그게 메인이니까 … 파란색, 더 줄이기는 흰색'
     var b = '';   // 11.23 19:53 대표 '새글 넣기는 … 저기서는 지워도되고': 이 칸에서는 뺌(넣은 글 위 줄의 '새 글'은 그대로)
     if (F && F.text && window.AMTextIn) { var k = outKind(F.src), lb = OUT_LBL[k] || OUT_LBL.docx; b += '<button class="btn btn-p btn-s hz9-dl" type="button" data-act="getfile" data-kind="' + k + '" title="' + esc(lb) + '" aria-label="AI 작성률 낮춘 파일 다운로드(' + esc(lb) + ')">' + ico('download') + '<span>AI 작성률 낮춘 파일 다운로드</span></button>'; }
+    if (F && F.text && F.after && !(F.after.band && F.after.band.key === 'short')) {   // 2026.12.02 23:1x 대표 '상세 결과서도 여기서 다운로드': 휴머나이징 때 받은 바꾼 글 상세 판정으로 결과확인서 PDF(토큰 더 안 빠짐). 상세 판정이 없으면 상세 검사(토큰) 뒤 PDF
+      var cf = !!(F.after.full && S.pass), cc = cf ? 0 : chkCost(chunk(F.text).parts.filter(function (p) { return p; }));
+      b += '<button class="btn btn-g btn-s hz9-cert" type="button" data-act="fxcert" title="바꾼 글의 AI 작성률 결과확인서(PDF)를 내려받습니다" aria-label="바꾼 글 상세 결과서(PDF) 다운로드">' + ico('file') + '<span>상세 결과서 다운로드' + (cc && (!S.pass || isCr()) ? ' · ' + tk(cc) + '토큰' : '') + '</span></button>';
+    }
     if (F && F.kind === 'pro' && F.text && S.pass) b += '<button class="btn btn-g btn-s hz9-less" type="button" data-act="more" title="바꾼 글로 한 번 더 휴머나이징합니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>더 줄이기' + (isCr() ? ' · ' + tk(humCost(chunk(F.text).parts)) + '토큰' : '') + '</span></button>';
     return b ? '<div class="hz9-cmp-act">' + b + '</div>' : '';
   }
@@ -1575,6 +1582,15 @@
     S.res = F.after; S.res.at = new Date(); S.edits = {}; S.sel = -1; S.fxLast = F; S.fx = null; histSet('res');
     hum();
   }
+  /* 2026.12.02 23:1x 대표('휴머나이징 끝난 화면 오른쪽 아래에 AI 작성률 상세 결과서도 다운로드 · 형제 다', '사용하는데 편해야'):
+     다듬은 결과 칸 '상세 결과서 다운로드'. 휴머나이징(토큰)할 때 바꾼 글을 상세 판정까지 함께 받아 오므로(F.after, 그 토큰에 포함)
+     그 판정으로 결과확인서 PDF 를 바로 만듦(화면은 그대로, 토큰 더 안 빠짐. '바꾼 글 검사 결과 보기' 안의 결과서와 같은 문서).
+     상세 판정이 없거나 토큰 코드가 없으면 '바꾼 글 검사 결과 보기'로 옮긴 뒤 상세 검사(토큰) → 끝나면 PDF 저절로 */
+  function fxCert() {
+    var F = S.fx; if (!F || !F.text || S.busy) return;
+    if (F.after && F.after.full && S.pass) { pdfGet(false, F.after); return; }
+    useFix(); S.wantPdf = true; fullCheck(F.text);
+  }
 
   /* ---------- 결과상세내역서(인쇄 · PDF 저장, 결제 뒤에만) ---------- */
   /* ---------- 2026.12.02 새 결과상세내역서(인쇄 · PDF 저장) ----------
@@ -1603,6 +1619,10 @@
       '.hz42.hz38-load .hz42-st li.dn span{background:#0e8a5f;color:#fff}.hz42.hz38-load .hz42-st li.dn span svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}' +
       '.hz42.hz38-load .hz42-st li.go{color:var(--ds-blue-600,#2563eb);border-color:var(--ds-blue-600,#2563eb);background:var(--ds-blue-50,#eef4ff);animation:hzdetnow 1.6s ease-in-out infinite}' +
       '@keyframes hzdetnow{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.2)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.12)}}@media (prefers-reduced-motion:reduce){.hz42.hz38-load .hz42-st li.go{animation:none}}' +
+      '.hz9-cmp-act .hz9-cert .ico{width:16px;height:16px}' +
+      '@media (max-width:520px){.hz12-sum .nm{flex:1 1 0}.hz12-sum .sp{display:none}.hz12-sum .hz37-hum{flex:1 1 100%;justify-content:center}}' +   // 휴대폰 위 줄: 이름 · 뒤로 · 새 문서 한 줄, AI 작성률 낮추기는 아래 줄 폭 전체
+      '@media (min-width:1001px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){display:grid;grid-template-columns:auto auto;align-items:stretch}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}.hz9-cmp-h:has(.hz9-cert):has(.hz9-less) > h2{padding-right:420px}}' +
+      '@media (min-width:521px) and (max-width:1000px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){grid-template-columns:1fr 1fr}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}}' +
       '.hz-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));padding:12px 18px;border-radius:12px;background:rgba(15,23,42,.92);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);word-break:keep-all;text-align:center}';
     (document.head || document.documentElement).appendChild(st);
   })();
@@ -1679,13 +1699,14 @@
       .then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
   }
   function pdfName() { var b = String(S.docName || '').replace(/\.[a-z0-9]+$/i, '').replace(/_개선본$/, '').trim().slice(0, 60) || CERT_B.ko; return b + '_AI작성률검사_결과확인서.pdf'; }
-  function pdfGet(auto) {   // 결과확인서 PDF 파일 내려받기. 못 받으면 예전 인쇄 창(report)
-    var M = S.res; if (!M || !M.full) return;
+  function pdfGet(auto, M0) {   // 결과확인서 PDF 파일 내려받기. 못 받으면 예전 인쇄 창(report). M0: 다듬은 결과 칸의 바꾼 글 판정(2026.12.02 23:1x)
+    var M = M0 || S.res; if (!M || !M.full) return;
+    var fb = function () { if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
     var key = (M.cn || '') + '|' + (M.chars || 0), name = pdfName();
     if (PDFS[key]) { saveAs(PDFS[key], name); toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); return; }
-    if (!S.pass || !window.fetch || !window.Blob || !window.Promise) { report(); return; }
+    if (!S.pass || !window.fetch || !window.Blob || !window.Promise) { fb(); return; }
     if (PDF_RUN) return;
-    var busy = function (on) { [].forEach.call(out.querySelectorAll('[data-act="report"]'), function (x) { x.disabled = on; }); };
+    var busy = function (on) { [].forEach.call(out.querySelectorAll('[data-act="report"], [data-act="fxcert"]'), function (x) { x.disabled = on; }); };
     busy(true); toast(auto ? '상세 검사 결과서 PDF를 준비하고 있어요. 잠시 뒤 저절로 내려받아집니다.' : '결과확인서 PDF를 만드는 중이에요.');
     PDF_RUN = certLib().then(function (AM) { return inlineImgs(AM.doc(certData(M, 'dl'), CERT_B)); })
       .then(function (h) {
@@ -1697,7 +1718,7 @@
         PDFS[key] = b64Blob(r.b64, 'application/pdf'); saveAs(PDFS[key], name);
         toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); stat('결과확인서 PDF를 내려받았습니다');
       })
-      .catch(function () { var o = document.querySelector('.hz-toast'); if (o && o.parentNode) o.parentNode.removeChild(o); report(); })
+      .catch(function () { var o = document.querySelector('.hz-toast'); if (o && o.parentNode) o.parentNode.removeChild(o); fb(); })
       .then(function () { PDF_RUN = null; busy(false); });
   }
   function certGo(M) {

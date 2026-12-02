@@ -790,3 +790,6 @@ html.hz42-on,html.hz42-on body{overflow:hidden}
   html.am-tok-on .hd-r > .am-tok svg { width: 10px; height: 10px; }
   html.am-tok-on .hd-r > .am-tok b { font-size: 11px; }
 }
+
+/* 2026.12.02 아주 작은 휴대폰(340px 아래)에서 토큰 코드가 있는 손님의 남은 토큰 표가 화면 오른쪽 끝에 1px 걸리던 것 바로잡음 */
+@media (max-width: 340px) { html.am-tok-on .hd-r > .am-tok { right: -2px; } }
