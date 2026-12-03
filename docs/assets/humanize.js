@@ -1627,7 +1627,20 @@
       '.hz9-g .mt{padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}' +
       '.hz12-next .price .lead{font-size:15.5px;line-height:1.55;margin:0 0 2px;max-width:none;letter-spacing:normal}' +
       '.hz12-sum .nm small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-      '@media (max-width:520px){.hz12-sum .nm{flex:1 1 calc(100% - 44px)}.hz12-sum .hz37-back,.hz12-sum .hz37-new{flex:1 1 0;justify-content:center}}' +
+      // 2026.12.03 09:30 대표('뒤로 · 새 문서는 작게, AI 작성률 낮추기가 메인', '돌릴 때 1 · 2 · 3 · 4 비율이 안 맞아 안 예쁨'):
+      // 위 줄 뒤로 · 새 문서는 작은 보조 단추(이름 줄 오른쪽), AI 작성률 낮추기는 크고 굵은 주 단추(휴대폰은 아래 한 줄 전체).
+      // 진행 화면 단계 칩은 3 + 1 로 갈라지던 것을 2 × 2 같은 폭으로(상세 결과 불러오기 세 줄은 한 줄씩 같은 폭)
+      '.hz12-sum .hz37-back,.hz12-sum .hz37-new{flex:none;height:32px;padding:0 11px;gap:5px;font-size:13px;font-weight:600;box-shadow:none}' +
+      '.hz12-sum .hz37-back .ico,.hz12-sum .hz37-new .ico{width:14px;height:14px}' +
+      '.hz12-sum .hz37-hum{height:44px;padding:0 20px;gap:8px;font-size:15px;font-weight:700;border-radius:12px}' +
+      '.hz12-sum .hz37-hum .ico{width:18px;height:18px}' +
+      '@media (max-width:520px){.hz12-sum{column-gap:8px}.hz12-sum .hz37-back,.hz12-sum .hz37-new{height:30px;padding:0 9px;font-size:12.5px}.hz12-sum .hz37-hum{height:48px;font-size:15.5px}}' +
+      '@media (max-width:350px){.hz12-sum .ic{display:none}.hz12-sum .hz37-back,.hz12-sum .hz37-new{padding:0 8px}}' +
+      '.hz42 .hz42-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-width:400px;margin-left:auto;margin-right:auto}' +
+      '.hz42 .hz42-st li{min-width:0;justify-content:center;text-align:center;white-space:normal}' +
+      '.hz42 .hz42-st li span{flex:none}' +
+      '.hz42.hz38-load .hz42-st{grid-template-columns:minmax(0,1fr);max-width:340px}' +
+      '.hz42.hz38-load .hz42-st li{justify-content:flex-start;text-align:left;border-radius:12px;padding:7px 12px 7px 8px}' +
       '@media (min-width:1001px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){display:grid;grid-template-columns:auto auto;align-items:stretch}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}.hz9-cmp-h:has(.hz9-cert):has(.hz9-less) > h2{padding-right:420px}}' +
       '@media (min-width:521px) and (max-width:1000px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){grid-template-columns:1fr 1fr}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}}' +
       '.hz-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));padding:12px 18px;border-radius:12px;background:rgba(15,23,42,.92);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);word-break:keep-all;text-align:center}';
