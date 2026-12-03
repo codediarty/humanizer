@@ -1621,6 +1621,13 @@
       '@keyframes hzdetnow{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.2)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.12)}}@media (prefers-reduced-motion:reduce){.hz42.hz38-load .hz42-st li.go{animation:none}}' +
       '.hz9-cmp-act .hz9-cert .ico{width:16px;height:16px}' +
       '@media (max-width:520px){.hz12-sum .nm{flex:1 1 0}.hz12-sum .sp{display:none}.hz12-sum .hz37-hum{flex:1 1 100%;justify-content:center}}' +   // 휴대폰 위 줄: 이름 · 뒤로 · 새 문서 한 줄, AI 작성률 낮추기는 아래 줄 폭 전체
+      // 2026.12.03 09:0x 대표('글씨가 겹치고 숫자 쓰인 곳 비율이 안 맞음, 전체 점검'): ① AI 작성률 막대(.mt)에 사이트의 다른 .mt(실측 칸) 여백 · 배경이 붙어
+      // 색 막대가 사라지고 아래 구간 글과 어긋나던 것(한국휴머나이징 · AIHuman) 막음 ② 휴머나이징 안내 칸의 한 줄 설명(.lead)에 사이트 첫 화면 글 크기가 붙던 것 맞춤
+      // ③ 휴대폰 위 줄: 글 이름이 단추에 눌려 '붙...'처럼 잘리고 글자 수가 단추와 겹치던 것 → 이름 한 줄, 그 아래 뒤로 · 새 문서 반반, 맨 아래 AI 작성률 낮추기
+      '.hz9-g .mt{padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}' +
+      '.hz12-next .price .lead{font-size:15.5px;line-height:1.55;margin:0 0 2px;max-width:none;letter-spacing:normal}' +
+      '.hz12-sum .nm small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '@media (max-width:520px){.hz12-sum .nm{flex:1 1 calc(100% - 44px)}.hz12-sum .hz37-back,.hz12-sum .hz37-new{flex:1 1 0;justify-content:center}}' +
       '@media (min-width:1001px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){display:grid;grid-template-columns:auto auto;align-items:stretch}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}.hz9-cmp-h:has(.hz9-cert):has(.hz9-less) > h2{padding-right:420px}}' +
       '@media (min-width:521px) and (max-width:1000px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){grid-template-columns:1fr 1fr}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}}' +
       '.hz-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));padding:12px 18px;border-radius:12px;background:rgba(15,23,42,.92);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);word-break:keep-all;text-align:center}';

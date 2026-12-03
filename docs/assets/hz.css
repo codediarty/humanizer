@@ -793,3 +793,7 @@ html.hz42-on,html.hz42-on body{overflow:hidden}
 
 /* 2026.12.02 아주 작은 휴대폰(340px 아래)에서 토큰 코드가 있는 손님의 남은 토큰 표가 화면 오른쪽 끝에 1px 걸리던 것 바로잡음 */
 @media (max-width: 340px) { html.am-tok-on .hd-r > .am-tok { right: -2px; } }
+
+/* 2026.12.03 휴대폰(640px 아래): 공통 tool.css 의 .wrap 안쪽 여백(16px)이 이 사이트 .wrap 바깥 여백(20px 남짓)과 겹쳐 양옆이 36~40px 씩 비던 것 바로잡음.
+   검사 결과 · 휴머나이징 칸이 좁아 글이 잘리고 겹치던 까닭. Humani 와 같은 방식(안쪽 여백 0), PC · 태블릿은 그대로 */
+@media (max-width: 640px) { body .wrap { padding-left: 0; padding-right: 0; } }
