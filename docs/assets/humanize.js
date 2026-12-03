@@ -261,7 +261,7 @@
     if (!stepsEl) return;
     [].forEach.call(stepsEl.querySelectorAll('[data-step]'), function (li) { var k = +li.getAttribute('data-step'); li.classList.toggle('done', k < n || !!all); li.classList.toggle('on', k === n && !all); if (k === n && !all) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   }
-  function fileLabel() { var s = S.src; return s && (!s.edited || srcLike(cur())) ? s.name + (s.applied || cur() !== s.text ? ' · 고친 글' : '') : '붙여 넣은 글'; }
+  function fileLabel() { var s = S.src; return s && (!s.edited || srcLike(cur())) ? s.name + (s.applied || cur() !== s.text ? ' · 고친 글' : '') : '업로드 글'; }
   function sumActs(noHum) {   // 13.37 검사 결과 위 줄 단추: '뒤로'(사이트 안 이전 화면) + 'AI 작성률 낮추기'(글 전체 휴머나이징과 같음)
     var h = '<button type="button" class="k-btn k-btn-l k-btn-s hz37-back" data-act="sumback">' + ico('back') + '<span>뒤로</span></button>';
     if (S.res || S.fx) h += '<button type="button" class="k-btn k-btn-l k-btn-s hz37-new" data-act="new" title="글 칸을 비우고 다른 문서를 넣습니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>새 문서</span></button>';   // 2026.12.02 23:19 대표 '새 문서 단추는 어디 있어?'
@@ -1680,7 +1680,7 @@
     var b = M.band, n = nAi(M), segN = M.segs.length || M.segN, now = new Date(), lvl = { hi: 0, mid: 0, low: 0 };
     var sents = (M.sentences || []).map(function (s) { var g = lvOf(s); if (g >= 3) lvl.hi++; else if (g === 2) lvl.mid++; else if (g === 1) lvl.low++; return { t: s.t, para: s.para, p: s.p, ai: g > 0 ? 1 : 0, g: g > 0 ? g : 0, lock: s.lock && !M.full }; });
     return {
-      no: M.cn || AMCert.makeNo('AM', sents.map(function (x) { return x.t || ''; }).join(' '), now), doc: (S.docName || '붙여 넣은 글'), user: { code: S.pass || '', email: '' },
+      no: M.cn || AMCert.makeNo('AM', sents.map(function (x) { return x.t || ''; }).join(' '), now), doc: (S.docName || '업로드 글'), user: { code: S.pass || '', email: '' },
       chars: M.chars, noSp: 1, n: M.n, rate: M.rate, band: { key: b.key }, stats: { aiN: n, hi: lvl.hi, mid: lvl.mid, low: lvl.low, segN: segN, segAi: M.segAi },
       checkedAt: stamp(M.at ? new Date(M.at) : now), issuedAt: stamp(now), engine: 'DET ' + ((String(M.v || '').match(/^\d+\.\d+/) || ['1.4'])[0]), critName: CERT_B.crit,
       thr: { risk: J.RISK_RATE, unfit: J.UNFIT_RATE, mid: J.MID }, opinion: M.opinion || [], sentences: sents, feat: M.feat || [], madeBy: by || ''
@@ -1756,7 +1756,7 @@
     var sents = (M.sentences || []).map(function (s) { var g = lvOf(s); if (g >= 3) lvl.hi++; else if (g === 2) lvl.mid++; else if (g === 1) lvl.low++; return { t: s.t, para: s.para, p: s.p, ai: g > 0 ? 1 : 0, g: g > 0 ? g : 0, lock: s.lock && !M.full }; });
     try {
       AMCert.print({
-        no: M.cn || AMCert.makeNo('AM', sents.map(function (x) { return x.t || ''; }).join(' '), now), doc: (S.docName || '붙여 넣은 글'), user: { code: S.pass || '', email: '' },
+        no: M.cn || AMCert.makeNo('AM', sents.map(function (x) { return x.t || ''; }).join(' '), now), doc: (S.docName || '업로드 글'), user: { code: S.pass || '', email: '' },
         chars: M.chars, noSp: 1, n: M.n, rate: M.rate, band: { key: b.key }, stats: { aiN: n, hi: lvl.hi, mid: lvl.mid, low: lvl.low, segN: segN, segAi: M.segAi },
         checkedAt: stamp(M.at ? new Date(M.at) : now), issuedAt: stamp(now), engine: 'DET ' + ((String(M.v || '').match(/^\d+\.\d+/) || ['1.4'])[0]), critName: CERT_B.crit,   /* 서버 판정 기준 이름(AIMarker …) 대신 이 사이트 이름 */
         thr: { risk: J.RISK_RATE, unfit: J.UNFIT_RATE, mid: J.MID }, opinion: M.opinion || [], sentences: sents, feat: M.feat || []
@@ -1775,7 +1775,7 @@
     var docH = docHtml(M).replace(/ tabindex="-?\d" role="button"/g, ''); S.edits = keepE; S.sel = keepS;
     var bars = (M.feat || []).map(function (f) { return '<div class="rb"><span>' + esc(f.name) + '</span><i><em style="width:' + Math.max(2, f.share) + '%"></em></i><b>' + f.share + '%</b></div>'; }).join('');
     var tiles = M.segs.map(function (g) { return '<span class="rt' + (g.ai ? ' ai' : '') + '"><b>' + pad3(g.no) + '</b>' + g.share + '%</span>'; }).join('');
-    var docName = S.docName ? esc(S.docName) : '붙여 넣은 글';
+    var docName = S.docName ? esc(S.docName) : '업로드 글';
     var secs = (tiles ? '<h2>구간별 검출 현황</h2><div class="rp8-tiles">' + tiles + '</div>' : '') +
       (featRows ? '<h2>01 · AI 문체 특성 프로파일</h2><div class="rp8-bars">' + bars + '</div><table class="rp8-t"><thead><tr><th>특성</th><th>구간 수</th><th>비중</th><th>건수</th><th>예시 표현</th></tr></thead><tbody>' + featRows + '</tbody></table>' : '') +
       '<h2>02 · 통합 원문 전문 분석</h2>' + legendHtml() + legendNote() + '<div class="rp8-doc">' + docH + '</div>' +
