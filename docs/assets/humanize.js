@@ -671,7 +671,7 @@
     var st = P38[k].map(function (x, j) { var dn = k === 'load' && j < P38[k].length - 1; return '<li style="--d:' + j + '"' + (k === 'load' ? ' class="' + (dn ? 'dn' : 'go') + '"' : '') + '><span>' + (dn ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : (j + 1)) + '</span>' + x + '</li>'; }).join('');
     var el = document.createElement('div');
     el.className = 'hz42 hz38-' + (k === 'load' ? 'chk hz38-load' : k); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'hz42T'); el.setAttribute('aria-describedby', 'hz42S');
-    el.innerHTML = '<div class="hz42-card" tabindex="-1"><span class="hz42-eb"><i></i>' + (S.both ? '휴머나이징 + 상세 결과서 진행 중' : k === 'hum' ? '휴머나이징 엔진 가동 중' : k === 'load' ? '상세 검사 결과서 준비' : 'AI 판별 엔진 가동 중') + '</span>' + bothTrk() +
+    el.innerHTML = '<div class="hz42-card" tabindex="-1"><span class="hz42-eb"><i></i>' + (S.both ? 'AI 작성률 낮추기 + 상세 결과서 진행 중' : k === 'hum' ? '휴머나이징 엔진 가동 중' : k === 'load' ? '상세 검사 결과서 준비' : 'AI 판별 엔진 가동 중') + '</span>' + bothTrk() +
       '<div class="hz42-vis"><svg class="hz42-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="54"></circle><circle class="pg" cx="60" cy="60" r="54"></circle></svg>' + doc + '</div>' +
       '<div class="hz42-pct" aria-hidden="true"><b>0</b><small>%</small></div><h2 id="hz42T"></h2><p class="hz42-sub" id="hz42S"></p><ol class="hz38-st hz42-st">' + st + '</ol>' +
       '<div class="hz42-bar"><em></em></div><div class="hz42-ft"><span class="hz38-dots"></span><span class="hz38-pc"></span></div><small class="hz42-nt" hidden></small>' +
@@ -687,7 +687,7 @@
     var el = stageEl; if (!el) return; stageEl = null;
     var ok = !S.stageErr && el.classList.contains('full'), f = stageFocus; S.stageErr = false; stageFocus = null;
     if (ok) { el.classList.add('done'); var h = $('#hz42T', el), b = $('.hz42-pct b', el); if (h) h.textContent = '완료되었습니다'; if (b) b.textContent = '100'; stat('완료되었습니다'); }
-    if (S.both === 2 && !el.classList.contains('hz38-hum')) { if (ok) { var h3 = $('#hz42T', el); if (h3) h3.textContent = '상세 결과서 완료 · 이어서 휴머나이징'; stageCover = el; setTimeout(bothGo, RM ? 120 : 480); return; } S.both = 0; }   // 2026.12.03 한 번에: 상세 결과서 창을 덮개로 남기고 바로 휴머나이징
+    if (S.both === 2 && !el.classList.contains('hz38-hum')) { if (ok) { var h3 = $('#hz42T', el); if (h3) h3.textContent = '상세 결과서 완료 · 이어서 AI 작성률 낮추기'; stageCover = el; setTimeout(bothGo, RM ? 120 : 480); return; } S.both = 0; }   // 2026.12.03 한 번에: 상세 결과서 창을 덮개로 남기고 바로 휴머나이징
     setTimeout(function () {
       el.classList.remove('in'); el.classList.add('out');
       setTimeout(function () {
@@ -1094,17 +1094,17 @@
   function nextHtml(M) {
     var k = M.band.key; if (k === 'short') return '';
     var t = M.src || cur(), cost = humCost(chunk(t).parts), pk = packFor(cost), hot = k !== 'safe', n = nAi(M);
-    var li = ['말투는 원문에 맞춰 자동으로, 숫자와 이름, 인용은 그대로', '다듬기 전후 AI 작성률을 같은 기준으로 비교', '반복 변환할수록 AI 작성률은 계속 낮아집니다', '여러 번 변환하여 AI 작성률을 극한으로 줄여보세요'];   // 2026.11.22 대표: 셋째 줄(받는 파일 꼴)을 반복 변환 안내로, 한 줄 더
+    var li = ['원문의 의미와 핵심 내용 유지', '개선 전후 AI 작성률 비교', '반복 개선으로 추가 감소 가능'];   // 2026.12.03 20:11 대표 표: 간결하게(예전 네 줄: 말투는 원문에 맞춰 … / 다듬기 전후 … / 반복 변환할수록 … / 여러 번 변환하여 …)   // 2026.11.22 대표: 셋째 줄(받는 파일 꼴)을 반복 변환 안내로, 한 줄 더
     var sig = !hot && M.sigN > 0;   // 13.2b 안전인데 AI처럼 읽히는 표현이 있을 때
-    var title = hot ? 'AI 작성률에 필터링되는 문장을 인간화(휴머나이징)해 드립니다' : sig ? 'AI처럼 읽히는 표현 ' + n2(M.sigN) + '곳을 자연스럽게 다듬어 드려요' : '지금은 손볼 곳이 거의 없어요';
-    var sub = hot ? (n ? 'AI로 보이는 문장 ' + n2(n) + '개를 포함해 ' : '') + '글 전체의 AI 말버릇과 번역투를 사람 말투에 가깝게 다듬습니다.' : sig ? '번역투, 빈말, 틀에 박힌 연결어를 사람 말투에 가깝게 바꾸고, 바꾸기 전후를 같은 기준으로 비교합니다. 사람이 쓴 글도 이런 표현 때문에 의심받을 수 있습니다.' : 'AI 작성 패턴도, AI처럼 읽히는 표현도 찾지 못했습니다. 그래도 말투와 흐름을 더 다듬고 싶다면 글 전체 휴머나이징을 할 수 있습니다.';
+    var title = hot ? '원문은 유지하고, AI 작성률은 낮추세요.' : sig ? 'AI처럼 읽히는 표현 ' + n2(M.sigN) + '곳을 자연스럽게 다듬어 드려요' : '지금은 손볼 곳이 거의 없어요';
+    var sub = hot ? (n ? 'AI로 검출된 ' + n2(n) + '개 문장을 포함하여 ' : '') + '문서 전체의 AI 패턴을 개선합니다.' : sig ? '번역투, 빈말, 틀에 박힌 연결어를 사람 말투에 가깝게 바꾸고, 바꾸기 전후를 같은 기준으로 비교합니다. 사람이 쓴 글도 이런 표현 때문에 의심받을 수 있습니다.' : 'AI 작성 패턴도, AI처럼 읽히는 표현도 찾지 못했습니다. 그래도 말투와 흐름을 더 다듬고 싶다면 글 전체 휴머나이징을 할 수 있습니다.';
     var price;
     if (isCr()) price = crLeft() >= cost ? '남은 ' + tkw(crLeft()) + '에서 ' + tk(cost) + '토큰이 빠집니다.' : '남은 ' + tkw(crLeft()) + '으로는 모자라요. ' + (oldRate() ? '새로 충전한 토큰은 새 코드로 메일로 오고, 그 코드로 이어서 다듬습니다.' : '같은 코드에 충전하면 이어서 다듬습니다.');
     else if (S.pass) price = '이용권의 휴머나이징 횟수로 셉니다.';
     else price = '이 글 전체는 <b>' + tk(cost) + '토큰</b>이에요. ' + esc(pk.name) + ' ' + tk(pk.cr) + '토큰(' + n2(pk.price) + '원)' + (pk.cr >= cost ? '이면 다듬고 <b>' + tk(pk.cr - cost) + '토큰</b>이 남아 다음 글에도 씁니다.' : '에 모자라는 만큼은 같은 코드에 충전해 이어서 다듬습니다.') + ' 결제하면 바로 메일로 토큰 코드가 오고, 이 글은 이어서 다듬어 드립니다.';
-    return '<section class="hz12-next ' + bandCls(k) + (hot ? ' hot' : sig ? ' sig' : ' calm') + '" aria-labelledby="hzNextT"><div class="l"><h3 id="hzNextT">' + (hot ? esc(title).replace('인간화(휴머나이징)해 드립니다', '<span class="nb"><em>인간화(휴머나이징)</em>해 드립니다</span>') : esc(title)) + '</h3><p class="sub">' + (hot ? '<b>AI 문장 패턴을 자연스럽게 다듬어 드려요.</b> ' : '') + esc(sub) + '</p>' +
+    return '<section class="hz12-next ' + bandCls(k) + (hot ? ' hot' : sig ? ' sig' : ' calm') + '" aria-labelledby="hzNextT"><div class="l"><h3 id="hzNextT">' + (hot ? esc(title).replace('AI 작성률은 낮추세요.', '<span class="nb"><em>AI 작성률</em>은 낮추세요.</span>') : esc(title)) + '</h3><p class="sub">' + esc(sub) + '</p>' +
       '<ul>' + li.map(function (x) { return '<li>' + ico('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div>' +
-      (S.pass && !M.full ? '<div class="r hzc">' + bothBtns(t) + '<p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + bothPrice(t, price) + '</p>' :   // 2026.12.03 한 번에 단추
+      (S.pass && !M.full ? '<div class="r hzc">' + bothBtns(t) + '<p class="price"><span class="lead">개선된 문서는 바로 파일로 받을 수 있어요.</span>' + bothPrice(t, price) + '</p>' :   // 2026.12.03 한 번에 단추
       '<div class="r"><button class="btn btn-p btn-l" type="button" data-act="humall">' + ico('pen') + '<span>' + (S.pass ? '글 전체 휴머나이징 · ' + tk(cost) + '토큰' : '충전하고 글 전체 휴머나이징') + '</span></button><p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + price + '</p>') +
       (S.pass ? '' : '<p class="hz44-safe">' + ico('lock') + '<span><b>성균관컨설팅 안전결제</b> · 회원가입 없이 · 카드 · 토스페이 · 계좌이체</span></p>') +   // 13.44(2026.11.26 대표 '운영사 · 안전결제는 적절한 위치에, 조잡하지 않게'): 토큰 코드가 없을 때 결제 단추 아래 한 줄
       (S.pass ? '' : '<button class="btn btn-g" type="button" data-act="humfree">' + freeTaste(t).part + ' 무료로 먼저 보기</button><button type="button" class="hz7-link" data-code data-intent="hum">토큰 코드가 있어요</button>') + (M.full ? rptHtml(M, t) : '') +
@@ -1131,7 +1131,7 @@
   }
   function lockHtml(M) {
     var rest = Math.max(0, nAi(M) - M.shown), c = S.pass ? chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })) : 0;
-    return '<div class="hz7-lock"><span class="lk">' + ico('lock') + '</span><h3>AI로 보이는 문장이 ' + n2(rest) + '개 더 있어요</h3><p>' + (S.pass && !M.full ? '아래 휴머나이징으로 이 문장들까지 함께 다듬어 드립니다.' : '아래 ‘글 전체 휴머나이징’으로 이 문장들까지 함께 다듬어 드립니다.') + '</p>' +
+    return '<div class="hz7-lock"><span class="lk">' + ico('lock') + '</span><h3>AI로 보이는 문장이 ' + n2(rest) + '개 더 있어요</h3><p>' + (S.pass && !M.full ? '아래 ‘AI 작성률 낮추기’로 이 문장들까지 함께 개선합니다.' : '아래 ‘글 전체 휴머나이징’으로 이 문장들까지 함께 다듬어 드립니다.') + '</p>' +
       (S.pass ? '<button type="button" class="hz7-link" data-act="fullcheck">' + RPT + ' 보기' + (isCr() && c ? ' · ' + tkw(c) : '') + '</button>' : '') + '</div>';   // 13.30 토큰 코드가 있으면 전체 검사도 여기서(토큰 숫자와 함께)
   }
   function actsHtml(M) {   // 토큰 결과의 아래 단추(무료는 ③ 다듬기 칸에)
@@ -1636,21 +1636,21 @@
   function bothCost(t) { var P = chunk(t).parts; return { h: humCost(P), c: chkCost(P.filter(function (p) { return p; })) }; }
   function bothBtns(t) {
     var k = bothCost(t), cr = isCr();
-    return '<button class="btn btn-p btn-l hzc-go" type="button" data-act="humboth">' + ico('files') + '<span class="tx"><b>휴머나이징 + 상세 결과서</b><small>개선본과 결과서 PDF를 한 번에 받아요</small></span>' + (cr ? '<span class="tk">' + tk(k.h + k.c) + '토큰</span>' : '') + '</button>' +
-      '<button class="btn btn-g hzc-one" type="button" data-act="humall">' + ico('pen') + '<span>휴머나이징만' + (cr ? ' · ' + tk(k.h) + '토큰' : '') + '</span></button>';
+    return '<button class="btn btn-p btn-l hzc-go" type="button" data-act="humboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 상세 결과서 PDF 제공</small></span>' + (cr ? '<span class="tk">' + tk(k.h + k.c) + '토큰</span>' : '') + '</button>' +
+      '<button class="btn btn-g hzc-one" type="button" data-act="humall">' + ico('pen') + '<span>AI 작성률만 낮추기' + (cr ? ' · ' + tk(k.h) + '토큰' : '') + '</span></button>';
   }
   function bothPrice(t, price) {
     if (!isCr()) return price;
     var k = bothCost(t), sum = k.h + k.c, left = crLeft();
-    if (left >= sum) return '남은 ' + tkw(left) + '에서 누른 단추의 토큰만 빠집니다.';
-    if (left >= k.h) return '남은 ' + tkw(left) + '으로는 휴머나이징만 할 수 있어요. 한 번에 받으려면 ' + tkw(sum - left) + '이 더 필요해요.';
+    if (left >= sum) return '선택한 서비스의 토큰만 차감됩니다.';
+    if (left >= k.h) return '남은 ' + tkw(left) + '으로는 AI 작성률만 낮출 수 있어요. 한 번에 받으려면 ' + tkw(sum - left) + '이 더 필요해요.';
     return price;
   }
   function both() {
     if (S.busy || !S.pass || !S.res) return;
     if (S.res.full) { startHum(); return; }   // 상세 결과를 이미 받았으면 휴머나이징만(결과서는 토큰 없이 다시 받기)
     var t = S.fullT || srcText(), k = bothCost(t), need = k.h + k.c;
-    if (isCr() && need > crLeft()) { out.innerHTML = lowHtml('휴머나이징 + 상세 결과서', t.length, need, '무료 검사 결과로 보기'); S.retry = function () { check(t, { free: true }); }; stat('토큰이 모자랍니다'); return; }
+    if (isCr() && need > crLeft()) { out.innerHTML = lowHtml('AI 작성률 낮추기 + 상세 결과서', t.length, need, '무료 검사 결과로 보기'); S.retry = function () { check(t, { free: true }); }; stat('토큰이 모자랍니다'); return; }
     S.both = 1; S.bothPdf = ''; S.wantPdf = true; S.fullT = null;
     fullCheck(t);
     if (!S.busy) { S.both = 0; S.wantPdf = false; }   // 상세 검사가 시작되지 않았으면(토큰 확인 등) 한 번에 흐름도 멈춤
@@ -1670,7 +1670,7 @@
     if (!S.both) return '';
     var p2 = S.both === 2;
     return '<ol class="hzc-trk" aria-label="진행 순서"><li class="' + (p2 ? 'ok' : 'on') + '"><i>' + (p2 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : '1') + '</i><span><b>상세 결과서</b><small data-hzc-a>' + (p2 ? bothPdfT() : '진행 중') + '</small></span></li><li class="ln" aria-hidden="true"></li>' +
-      '<li class="' + (p2 ? 'on' : 'wait') + '"><i>2</i><span><b>휴머나이징 · 개선본</b><small>' + (p2 ? '진행 중' : '대기') + '</small></span></li></ol>';
+      '<li class="' + (p2 ? 'on' : 'wait') + '"><i>2</i><span><b>AI 작성률 낮추기</b><small>' + (p2 ? '진행 중' : '대기') + '</small></span></li></ol>';
   }
   function bothMark() { var el = stageEl || stageCover, a = el ? el.querySelector('[data-hzc-a]') : null; if (a && S.both === 2) a.textContent = bothPdfT(); }
   function bothDone() {
@@ -1679,25 +1679,24 @@
     setTimeout(function () {   // 두 번째 파일이 '준비 완료 · 다운로드' 줄로 떴으면(크롬 여러 파일 막기) 그 줄이 안내를 맡음
       if (document.getElementById('hzDlReady')) return;
       var p = S.bothPdf;
-      toast(p === 'ok' ? '상세 결과서 PDF와 개선본, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선본을 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선본을 내려받았어요. 상세 결과서 PDF는 검사 결과 화면의 결과서 단추로 받아 주세요.' : '개선본을 내려받았어요. 다운로드 폴더를 확인해 주세요.');
+      toast(p === 'ok' ? '상세 결과서 PDF와 개선 문서, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선 문서를 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선 문서를 내려받았어요. 상세 결과서 PDF는 검사 결과 화면의 결과서 단추로 받아 주세요.' : '개선 문서를 내려받았어요. 다운로드 폴더를 확인해 주세요.');
     }, 1600);
   }
   (function () {
     if (document.getElementById('hzc-css')) return;
     var st = document.createElement('style'); st.id = 'hzc-css';
     st.textContent = '.hz12-next .r.hzc{gap:10px}' +
-      '.hz12-next .hzc-go{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;white-space:normal;min-height:66px;padding:12px 14px 12px 18px}' +
-      '.hz12-next .hzc-go .ico{width:22px;height:22px;flex:0 0 auto}' +
-      '.hz12-next .hzc-go .tx{display:grid;gap:3px;flex:1;min-width:0}' +
-      '.hz12-next .hzc-go .tx b{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em;word-break:keep-all}' +
-      '.hz12-next .hzc-go .tx small{font-size:13px;font-weight:500;line-height:1.3;opacity:.85;word-break:keep-all}' +
-      '.hz12-next .hzc-go .tk{flex:0 0 auto;font-size:14.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.16);white-space:nowrap}' +
+      '.hz12-next .hzc-go{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t t" "i s k";column-gap:14px;row-gap:5px;align-items:center;justify-content:stretch;text-align:left;white-space:normal;min-height:68px;padding:13px 16px 13px 18px}' +
+      '.hz12-next .hzc-go>.ico{grid-area:i;width:22px;height:22px}' +
+      '.hz12-next .hzc-go .tx{display:contents}' +
+      '.hz12-next .hzc-go .tx b{grid-area:t;font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em;word-break:keep-all}' +
+      '.hz12-next .hzc-go .tx small{grid-area:s;font-size:13px;font-weight:500;line-height:1.3;opacity:.85;word-break:keep-all}' +
+      '.hz12-next .hzc-go .tk{grid-area:k;justify-self:end;font-size:14px;font-weight:700;padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.16);white-space:nowrap}' +
       '.hz12-next.calm .hzc-go .tk{background:rgba(15,23,42,.06)}' +
       '.hz12-next .hzc-one{min-height:50px;padding:10px 18px;font-size:15.5px;font-weight:650;border-radius:10px;justify-content:center;white-space:normal}' +
       '.hz12-next .hzc-one .ico{width:17px;height:17px}' +
-      '@media (max-width:560px){.hz12-next .hzc-go{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t k" "s s";column-gap:10px;row-gap:3px;padding:13px 14px 13px 16px}' +
-      '.hz12-next .hzc-go>.ico{display:none}.hz12-next .hzc-go .tx{display:contents}.hz12-next .hzc-go .tx b{grid-area:t;font-size:16.5px;align-self:center}' +
-      '.hz12-next .hzc-go .tx small{grid-area:s;font-size:13px}.hz12-next .hzc-go .tk{grid-area:k;align-self:center;font-size:14px;padding:5px 9px}}' +
+      '@media (max-width:560px){.hz12-next .hzc-go{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "s k";column-gap:10px;row-gap:4px;padding:13px 14px 13px 16px}' +
+      '.hz12-next .hzc-go>.ico{display:none}.hz12-next .hzc-go .tx b{font-size:16px}.hz12-next .hzc-go .tx small{font-size:12.5px}.hz12-next .hzc-go .tk{font-size:13.5px;padding:4px 8px}}' +
       '.hzc-trk{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 2px;padding:0;list-style:none;flex-wrap:nowrap}' +
       '.hzc-trk li{display:flex;align-items:center;gap:9px;margin:0;padding:0}' +
       '.hzc-trk li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;flex:0 0 auto;background:#e2e8f0;color:#475569}' +
