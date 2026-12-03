@@ -188,7 +188,7 @@
     stat('응답이 늦은 구간을 한 번 더 보냈습니다');
   }
   function ico(name) {
-    var P = { lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', check: '<path d="M20 6 9 17l-5-5"/>', alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>', back: '<path d="M15 18l-6-6 6-6"/>', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>', pen: '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>', open: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' };
+    var P = { files: '<path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', check: '<path d="M20 6 9 17l-5-5"/>', alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>', back: '<path d="M15 18l-6-6 6-6"/>', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>', pen: '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>', open: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' };
     return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || '') + '</svg>';
   }
 
@@ -662,6 +662,7 @@
      숫자와 고리 · 막대는 실제로 끝난 조각 수 그대로(한 번에 끝나는 일은 도는 고리). 다 끝나면 '완료' 표시를 잠깐 보이고 결과로,
      실패하면 바로 닫고 안내. 움직임 줄이기 설정이면 멈춘 그림. 예전 13.38 칸(결과 자리 안)은 쓰지 않음 */
   var stageEl = null, stageFocus = null, STAGE_SUB = '문장마다 앞뒤 문장과 함께 AI 글 패턴을 살피고, 한국휴머나이저 판정 기준 1.6으로 판정합니다. 표지 · 목차 · 참고문헌 같은 줄은 빼고 본문 문장만 셉니다. 같은 글은 다시 검사해도 같은 결과가 나옵니다.';
+  var stageCover = null;   // 2026.12.03 한 번에: 상세 결과서 창을 휴머나이징 창이 뜰 때까지 덮개로 남김
   function stageOpen(k) {
     if (stageEl) return stageEl;
     S.stageErr = false;
@@ -670,13 +671,14 @@
     var st = P38[k].map(function (x, j) { var dn = k === 'load' && j < P38[k].length - 1; return '<li style="--d:' + j + '"' + (k === 'load' ? ' class="' + (dn ? 'dn' : 'go') + '"' : '') + '><span>' + (dn ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : (j + 1)) + '</span>' + x + '</li>'; }).join('');
     var el = document.createElement('div');
     el.className = 'hz42 hz38-' + (k === 'load' ? 'chk hz38-load' : k); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'hz42T'); el.setAttribute('aria-describedby', 'hz42S');
-    el.innerHTML = '<div class="hz42-card" tabindex="-1"><span class="hz42-eb"><i></i>' + (k === 'hum' ? '휴머나이징 엔진 가동 중' : k === 'load' ? '상세 검사 결과서 준비' : 'AI 판별 엔진 가동 중') + '</span>' +
+    el.innerHTML = '<div class="hz42-card" tabindex="-1"><span class="hz42-eb"><i></i>' + (S.both ? '휴머나이징 + 상세 결과서 진행 중' : k === 'hum' ? '휴머나이징 엔진 가동 중' : k === 'load' ? '상세 검사 결과서 준비' : 'AI 판별 엔진 가동 중') + '</span>' + bothTrk() +
       '<div class="hz42-vis"><svg class="hz42-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="54"></circle><circle class="pg" cx="60" cy="60" r="54"></circle></svg>' + doc + '</div>' +
       '<div class="hz42-pct" aria-hidden="true"><b>0</b><small>%</small></div><h2 id="hz42T"></h2><p class="hz42-sub" id="hz42S"></p><ol class="hz38-st hz42-st">' + st + '</ol>' +
       '<div class="hz42-bar"><em></em></div><div class="hz42-ft"><span class="hz38-dots"></span><span class="hz38-pc"></span></div><small class="hz42-nt" hidden></small>' +
-      '<small class="hz42-slow" hidden>응답이 늦은 구간은 자동으로 다시 처리하고 있어요. 같은 구간은 토큰이 두 번 빠지지 않습니다.</small><small class="hz42-keep">처리가 완료될 때까지 이 창을 유지해 주세요.</small></div>';
+      '<small class="hz42-slow" hidden>응답이 늦은 구간은 자동으로 다시 처리하고 있어요. 같은 구간은 토큰이 두 번 빠지지 않습니다.</small><small class="hz42-keep">' + (S.both ? '두 파일이 모두 저장될 때까지 이 창을 유지해 주세요.' : '처리가 완료될 때까지 이 창을 유지해 주세요.') + '</small></div>';
     stageFocus = document.activeElement;
     document.body.appendChild(el); document.documentElement.classList.add('hz42-on');
+    if (stageCover) { var cv = stageCover; stageCover = null; setTimeout(function () { if (cv.parentNode) cv.parentNode.removeChild(cv); }, RM ? 0 : 420); }   // 새 창이 덮개 위로 다 뜬 뒤 덮개를 걷음
     try { $('.hz42-card', el).focus({ preventScroll: true }); } catch (e) { /* 그대로 */ }
     if (RM) el.classList.add('in'); else requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); }); });
     stageEl = el; return el;
@@ -685,6 +687,7 @@
     var el = stageEl; if (!el) return; stageEl = null;
     var ok = !S.stageErr && el.classList.contains('full'), f = stageFocus; S.stageErr = false; stageFocus = null;
     if (ok) { el.classList.add('done'); var h = $('#hz42T', el), b = $('.hz42-pct b', el); if (h) h.textContent = '완료되었습니다'; if (b) b.textContent = '100'; stat('완료되었습니다'); }
+    if (S.both === 2 && !el.classList.contains('hz38-hum')) { if (ok) { var h3 = $('#hz42T', el); if (h3) h3.textContent = '상세 결과서 완료 · 이어서 휴머나이징'; stageCover = el; setTimeout(bothGo, RM ? 120 : 480); return; } S.both = 0; }   // 2026.12.03 한 번에: 상세 결과서 창을 덮개로 남기고 바로 휴머나이징
     setTimeout(function () {
       el.classList.remove('in'); el.classList.add('out');
       setTimeout(function () {
@@ -711,6 +714,7 @@
   function note(msg) { out.innerHTML = '<div class="hz7-prog"><b>' + esc(msg) + '</b></div>'; stat(msg); }
   function stat(t) { var st = document.getElementById('hzStat'); if (st) st.textContent = t || ''; }   // 화면 읽기 프로그램에는 한 줄만 알림
   function fail(e, retry, redo) {
+    S.both = 0;   // 2026.12.03 한 번에 흐름은 어느 단계든 실패하면 멈춤
     S.stageErr = true;   // 13.42 진행 화면은 '완료' 없이 바로 닫음
     var code = e && e.code, slow = !!e && (e.name === 'AbortError' || e.name === 'TypeError');   // 시간 초과 · 연결 끊김
     var m = slow ? (e.name === 'TypeError' ? '서버에 연결하지 못했습니다. 넣은 글은 그대로 있으니 잠시 뒤 다시 시도해 주세요.' : '서버 응답이 늦어 결과를 받지 못했습니다. 넣은 글은 그대로 있으니 다시 시도해 주세요.') : (e && (e.message || e.msg)) || '지금은 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
@@ -776,8 +780,8 @@
     }).then(function (M) {
       if (JC) JC.ok = true;
       M.src = t; M.C = C; if (opt.fix) M.fix = 1; if (!M.full) freeShow(M);
-      S.res = M; S.edits = {}; S.sel = -1; S.side = 'ai'; S.fx = null; S.fxLast = null; box.classList.remove('stale'); renderRes(); histPush('res'); if (M.full && S.wantPdf) { S.wantPdf = false; setTimeout(function () { try { pdfGet(true); } catch (e) { /* 저장 단추로 */ } }, 600); } collapse(true); setStep(2); outShown(); toOut(); return M;
-    }).catch(function (e) { if (JC) JC.fail = true; S.contN = C.parts.filter(function (p) { return !!(full ? S.cache : S.fcache)['c|' + p]; }).length; if (e && e.code === 'FREE_DAY' && !full && S.pass) freeDayPaid(t); else fail(e, function (free) { check(t, { free: free }); }, function () { check(t, opt); }); return null; })
+      S.res = M; S.edits = {}; S.sel = -1; S.side = 'ai'; S.fx = null; S.fxLast = null; box.classList.remove('stale'); renderRes(); histPush('res'); if (S.both === 1) { if (M.full) { S.both = 2; S.bothPdf = 'run'; } else S.both = 0; } if (M.full && S.wantPdf) { S.wantPdf = false; setTimeout(function () { try { pdfGet(true); } catch (e) { /* 저장 단추로 */ } }, 600); } collapse(true); setStep(2); outShown(); toOut(); return M;
+    }).catch(function (e) { S.both = 0; if (JC) JC.fail = true; S.contN = C.parts.filter(function (p) { return !!(full ? S.cache : S.fcache)['c|' + p]; }).length; if (e && e.code === 'FREE_DAY' && !full && S.pass) freeDayPaid(t); else fail(e, function (free) { check(t, { free: free }); }, function () { check(t, opt); }); return null; })
       .then(function (M) { setBusy(false); return M; });
   }
   btnC.addEventListener('click', function () { S.wantPdf = !!S.pass && !FREE_FIRST; check(undefined, { paid: !!S.pass && !FREE_FIRST }); });   // 2026.12.03 12:39 대표 '상세 결과서 PDF 자동 다운로드': 토큰 코드로 하는 상세 검사는 끝나면 결과서 PDF 도 저절로   // 13.30 토큰 코드가 있으면 왼쪽 단추는 리포트(토큰), 없으면 무료 검사
@@ -1100,7 +1104,8 @@
     else price = '이 글 전체는 <b>' + tk(cost) + '토큰</b>이에요. ' + esc(pk.name) + ' ' + tk(pk.cr) + '토큰(' + n2(pk.price) + '원)' + (pk.cr >= cost ? '이면 다듬고 <b>' + tk(pk.cr - cost) + '토큰</b>이 남아 다음 글에도 씁니다.' : '에 모자라는 만큼은 같은 코드에 충전해 이어서 다듬습니다.') + ' 결제하면 바로 메일로 토큰 코드가 오고, 이 글은 이어서 다듬어 드립니다.';
     return '<section class="hz12-next ' + bandCls(k) + (hot ? ' hot' : sig ? ' sig' : ' calm') + '" aria-labelledby="hzNextT"><div class="l"><h3 id="hzNextT">' + (hot ? esc(title).replace('인간화(휴머나이징)해 드립니다', '<span class="nb"><em>인간화(휴머나이징)</em>해 드립니다</span>') : esc(title)) + '</h3><p class="sub">' + (hot ? '<b>AI 문장 패턴을 자연스럽게 다듬어 드려요.</b> ' : '') + esc(sub) + '</p>' +
       '<ul>' + li.map(function (x) { return '<li>' + ico('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div>' +
-      '<div class="r"><button class="btn btn-p btn-l" type="button" data-act="humall">' + ico('pen') + '<span>' + (S.pass ? '글 전체 휴머나이징 · ' + tk(cost) + '토큰' : '충전하고 글 전체 휴머나이징') + '</span></button><p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + price + '</p>' +
+      (S.pass && !M.full ? '<div class="r hzc">' + bothBtns(t) + '<p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + bothPrice(t, price) + '</p>' :   // 2026.12.03 한 번에 단추
+      '<div class="r"><button class="btn btn-p btn-l" type="button" data-act="humall">' + ico('pen') + '<span>' + (S.pass ? '글 전체 휴머나이징 · ' + tk(cost) + '토큰' : '충전하고 글 전체 휴머나이징') + '</span></button><p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + price + '</p>') +
       (S.pass ? '' : '<p class="hz44-safe">' + ico('lock') + '<span><b>성균관컨설팅 안전결제</b> · 회원가입 없이 · 카드 · 토스페이 · 계좌이체</span></p>') +   // 13.44(2026.11.26 대표 '운영사 · 안전결제는 적절한 위치에, 조잡하지 않게'): 토큰 코드가 없을 때 결제 단추 아래 한 줄
       (S.pass ? '' : '<button class="btn btn-g" type="button" data-act="humfree">' + freeTaste(t).part + ' 무료로 먼저 보기</button><button type="button" class="hz7-link" data-code data-intent="hum">토큰 코드가 있어요</button>') + (M.full ? rptHtml(M, t) : '') +
       '</div></section>';   // 2026.11.22 대표: 휴머나이징 단추 밑에 한 줄, '규정대로 밝히세요' 줄은 자리만 차지해 뺌
@@ -1126,7 +1131,7 @@
   }
   function lockHtml(M) {
     var rest = Math.max(0, nAi(M) - M.shown), c = S.pass ? chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })) : 0;
-    return '<div class="hz7-lock"><span class="lk">' + ico('lock') + '</span><h3>AI로 보이는 문장이 ' + n2(rest) + '개 더 있어요</h3><p>아래 ‘글 전체 휴머나이징’으로 이 문장들까지 함께 다듬어 드립니다.</p>' +
+    return '<div class="hz7-lock"><span class="lk">' + ico('lock') + '</span><h3>AI로 보이는 문장이 ' + n2(rest) + '개 더 있어요</h3><p>' + (S.pass && !M.full ? '아래 휴머나이징으로 이 문장들까지 함께 다듬어 드립니다.' : '아래 ‘글 전체 휴머나이징’으로 이 문장들까지 함께 다듬어 드립니다.') + '</p>' +
       (S.pass ? '<button type="button" class="hz7-link" data-act="fullcheck">' + RPT + ' 보기' + (isCr() && c ? ' · ' + tkw(c) : '') + '</button>' : '') + '</div>';   // 13.30 토큰 코드가 있으면 전체 검사도 여기서(토큰 숫자와 함께)
   }
   function actsHtml(M) {   // 토큰 결과의 아래 단추(무료는 ③ 다듬기 칸에)
@@ -1189,6 +1194,7 @@
     if (act === 'report') { pdfGet(false); return; }   // 2026.12.02 밤: 인쇄 창 대신 PDF 파일(못 받으면 인쇄 창)
     if (act === 'pick') { if (fileIn) fileIn.click(); return; }   // 13.24 빈 글 안내의 '파일 올리기'
     if (act === 'humall') { startHum(); return; }
+    if (act === 'humboth') { both(); return; }   // 2026.12.03 휴머나이징 + 상세 결과서 한 번에
     if (act === 'humfree') { setStep(3); pro(false, true); return; }
     if (act === 'fullcheck') { S.wantPdf = b.hasAttribute('data-pdf'); var ft = S.fullT; S.fullT = null; fullCheck(ft); return; }   // 다듬기 칸의 결과서 단추면 받은 뒤 바로 저장 창
     if (act === 'getfile') { getFile(b.getAttribute('data-kind')); return; }
@@ -1256,7 +1262,7 @@
         return merge(rs.map(function (r) { return { aiAfter: r.aiAfter, left: r.left }; }), true, text).then(function (A) {
           var tnote = ''; rs.forEach(function (r) { if (r.toneNote && !tnote) tnote = r.toneNote; });
           A.src = text; S.fx = { kind: 'fix', fallback: S.fallback || false, src: t, text: text, applied: applied, left: left, facts: { total: tot, missing: miss }, beforeRate: before.chars ? Math.round(before.ai / before.chars * 100) : 0, beforeBand: bandBefore(t), after: A, toneNote: tnote };
-          renderFix(); toOut(); autoFile();
+          renderFix(); toOut(); autoFile(); bothDone();
         });
       }).catch(function (e) { if (JF) { JF.fail = true; S.contN = Object.keys(JF.done).length; } fail(e, null, fix); }).then(function () { setBusy(false); });
   }
@@ -1288,9 +1294,9 @@
         rs.forEach(function (r) { applied = applied.concat(r.applied || []); if (r.facts) { tot += r.facts.total || 0; (r.facts.missing || []).forEach(function (x) { if (miss.indexOf(x) < 0) miss.push(x); }); } if (r.ai) { bc += r.ai.chars || 0; ba += r.ai.aiChars || 0; } if (r.stats && r.stats.toneMiss) tmiss += r.stats.toneMiss; if (r.toneNote && !tnote) tnote = r.toneNote; });
         return merge(rs.map(function (r) { return { aiAfter: r.aiAfter }; }), true, text).then(function (A) {
           A.src = text; S.fx = { kind: 'pro', src: t, text: text, applied: applied, left: [], facts: { total: tot, missing: miss }, beforeRate: bc ? Math.round(ba / bc * 100) : 0, beforeBand: bandBefore(t), after: A, tone: tn, variant: S.variant, toneMiss: tmiss, toneNote: tnote };
-          renderFix(); toOut(); autoFile();
+          renderFix(); toOut(); autoFile(); bothDone();
         });
-      }).catch(function (e) { J.fail = true; S.contN = Object.keys(J.done).length; fail(e, null, function () { pro(true); }); }).then(function () { setBusy(false); });
+      }).catch(function (e) { S.both = 0; J.fail = true; S.contN = Object.keys(J.done).length; fail(e, null, function () { pro(true); }); }).then(function () { setBusy(false); });
   }
   /* 12.1 ③ 글 전체 휴머나이징: 토큰이 있으면 바로, 없으면 이 글에 맞는 충전 창(코드를 넣거나 결제하고 오면 이어서) */
   function startHum() {
@@ -1622,6 +1628,91 @@
   var PDF_API = 'https://script.google.com/macros/s/AKfycbyxjGaM4T0uijCQtR6RHHfxTvkzdex1aYvqaq3pRy_Xlc2NvPojXdsgoAmrw-3GkURYnw/exec';
   var LOAD_T = '상세 검사 결과 불러오는 중', LOAD_NOTE = '기존 검사 결과를 기반으로 문장별 상세 분석 정보를 제공합니다.';
   var PDFS = {}, PDF_RUN = null, IMGS = {};
+  /* 2026.12.03 19:29 대표 '우리 자동화로 돌아가는거 2개 동시에 하는거 버튼 … 지금은 따로따로 해야하잖아 · 배치가 중요해서' → 20:00 '반영 해줘':
+     토큰 코드가 있고 아직 상세 결과서를 받지 않은 결과 화면의 휴머나이징 칸 오른쪽(주 단추 자리)에 '휴머나이징 + 상세 결과서'(두 토큰을 더한 값, 할인 없음),
+     아래 '휴머나이징만'. 아래 결과서 줄은 '상세 결과서만 받기'. 누르면 상세 검사(토큰) → 결과서 PDF 저절로 → 이어서 휴머나이징(토큰) → 개선본 저절로.
+     토큰이 빠지는 두 일은 차례대로(겹치지 않게), 결과서 PDF 변환(토큰 안 빠짐)은 휴머나이징과 함께 돌아도 됨. 진행 창 위에 두 단계 줄.
+     어느 단계든 실패하면 거기서 멈추고 예전처럼 안내. 결과서 PDF 를 못 받으면 인쇄 창 대신 진행 창 줄 · 알림만(결과 화면 단추로 다시 받기) */
+  function bothCost(t) { var P = chunk(t).parts; return { h: humCost(P), c: chkCost(P.filter(function (p) { return p; })) }; }
+  function bothBtns(t) {
+    var k = bothCost(t), cr = isCr();
+    return '<button class="btn btn-p btn-l hzc-go" type="button" data-act="humboth">' + ico('files') + '<span class="tx"><b>휴머나이징 + 상세 결과서</b><small>개선본과 결과서 PDF를 한 번에 받아요</small></span>' + (cr ? '<span class="tk">' + tk(k.h + k.c) + '토큰</span>' : '') + '</button>' +
+      '<button class="btn btn-g hzc-one" type="button" data-act="humall">' + ico('pen') + '<span>휴머나이징만' + (cr ? ' · ' + tk(k.h) + '토큰' : '') + '</span></button>';
+  }
+  function bothPrice(t, price) {
+    if (!isCr()) return price;
+    var k = bothCost(t), sum = k.h + k.c, left = crLeft();
+    if (left >= sum) return '남은 ' + tkw(left) + '에서 누른 단추의 토큰만 빠집니다.';
+    if (left >= k.h) return '남은 ' + tkw(left) + '으로는 휴머나이징만 할 수 있어요. 한 번에 받으려면 ' + tkw(sum - left) + '이 더 필요해요.';
+    return price;
+  }
+  function both() {
+    if (S.busy || !S.pass || !S.res) return;
+    if (S.res.full) { startHum(); return; }   // 상세 결과를 이미 받았으면 휴머나이징만(결과서는 토큰 없이 다시 받기)
+    var t = S.fullT || srcText(), k = bothCost(t), need = k.h + k.c;
+    if (isCr() && need > crLeft()) { out.innerHTML = lowHtml('휴머나이징 + 상세 결과서', t.length, need, '무료 검사 결과로 보기'); S.retry = function () { check(t, { free: true }); }; stat('토큰이 모자랍니다'); return; }
+    S.both = 1; S.bothPdf = ''; S.wantPdf = true; S.fullT = null;
+    fullCheck(t);
+    if (!S.busy) { S.both = 0; S.wantPdf = false; }   // 상세 검사가 시작되지 않았으면(토큰 확인 등) 한 번에 흐름도 멈춤
+  }
+  function bothGo() {   // 상세 결과서가 끝나면 바로 휴머나이징(덮개 위에 새 진행 창)
+    if (S.both !== 2) { bothCover(); return; }
+    try { startHum(); } catch (e) { S.both = 0; }
+    setTimeout(function () { if (!stageEl) { if (!S.busy) S.both = 0; bothCover(); } }, 400);
+  }
+  function bothCover() {
+    var cv = stageCover; stageCover = null; if (!cv) return;
+    cv.classList.remove('in'); cv.classList.add('out');
+    setTimeout(function () { if (cv.parentNode) cv.parentNode.removeChild(cv); if (!stageEl) document.documentElement.classList.remove('hz42-on'); }, RM ? 0 : 320);
+  }
+  function bothPdfT() { return S.bothPdf === 'ok' ? 'PDF 저장 완료' : S.bothPdf === 'ready' ? 'PDF 준비 완료' : S.bothPdf === 'fail' ? 'PDF는 끝난 뒤 단추로' : 'PDF 저장 중'; }
+  function bothTrk() {
+    if (!S.both) return '';
+    var p2 = S.both === 2;
+    return '<ol class="hzc-trk" aria-label="진행 순서"><li class="' + (p2 ? 'ok' : 'on') + '"><i>' + (p2 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : '1') + '</i><span><b>상세 결과서</b><small data-hzc-a>' + (p2 ? bothPdfT() : '진행 중') + '</small></span></li><li class="ln" aria-hidden="true"></li>' +
+      '<li class="' + (p2 ? 'on' : 'wait') + '"><i>2</i><span><b>휴머나이징 · 개선본</b><small>' + (p2 ? '진행 중' : '대기') + '</small></span></li></ol>';
+  }
+  function bothMark() { var el = stageEl || stageCover, a = el ? el.querySelector('[data-hzc-a]') : null; if (a && S.both === 2) a.textContent = bothPdfT(); }
+  function bothDone() {
+    if (S.both !== 2) return;
+    S.both = 0;
+    setTimeout(function () {   // 두 번째 파일이 '준비 완료 · 다운로드' 줄로 떴으면(크롬 여러 파일 막기) 그 줄이 안내를 맡음
+      if (document.getElementById('hzDlReady')) return;
+      var p = S.bothPdf;
+      toast(p === 'ok' ? '상세 결과서 PDF와 개선본, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선본을 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선본을 내려받았어요. 상세 결과서 PDF는 검사 결과 화면의 결과서 단추로 받아 주세요.' : '개선본을 내려받았어요. 다운로드 폴더를 확인해 주세요.');
+    }, 1600);
+  }
+  (function () {
+    if (document.getElementById('hzc-css')) return;
+    var st = document.createElement('style'); st.id = 'hzc-css';
+    st.textContent = '.hz12-next .r.hzc{gap:10px}' +
+      '.hz12-next .hzc-go{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;white-space:normal;min-height:66px;padding:12px 14px 12px 18px}' +
+      '.hz12-next .hzc-go .ico{width:22px;height:22px;flex:0 0 auto}' +
+      '.hz12-next .hzc-go .tx{display:grid;gap:3px;flex:1;min-width:0}' +
+      '.hz12-next .hzc-go .tx b{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em;word-break:keep-all}' +
+      '.hz12-next .hzc-go .tx small{font-size:13px;font-weight:500;line-height:1.3;opacity:.85;word-break:keep-all}' +
+      '.hz12-next .hzc-go .tk{flex:0 0 auto;font-size:14.5px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.16);white-space:nowrap}' +
+      '.hz12-next.calm .hzc-go .tk{background:rgba(15,23,42,.06)}' +
+      '.hz12-next .hzc-one{min-height:50px;padding:10px 18px;font-size:15.5px;font-weight:650;border-radius:10px;justify-content:center;white-space:normal}' +
+      '.hz12-next .hzc-one .ico{width:17px;height:17px}' +
+      '@media (max-width:560px){.hz12-next .hzc-go{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t k" "s s";column-gap:10px;row-gap:3px;padding:13px 14px 13px 16px}' +
+      '.hz12-next .hzc-go>.ico{display:none}.hz12-next .hzc-go .tx{display:contents}.hz12-next .hzc-go .tx b{grid-area:t;font-size:16.5px;align-self:center}' +
+      '.hz12-next .hzc-go .tx small{grid-area:s;font-size:13px}.hz12-next .hzc-go .tk{grid-area:k;align-self:center;font-size:14px;padding:5px 9px}}' +
+      '.hzc-trk{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 2px;padding:0;list-style:none;flex-wrap:nowrap}' +
+      '.hzc-trk li{display:flex;align-items:center;gap:9px;margin:0;padding:0}' +
+      '.hzc-trk li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;flex:0 0 auto;background:#e2e8f0;color:#475569}' +
+      '.hzc-trk li i svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}' +
+      '.hzc-trk li.ok i{background:#16a34a;color:#fff}' +
+      '.hzc-trk li.on i{background:var(--brand,#1e40af);color:#fff;box-shadow:0 0 0 5px rgba(37,99,235,.14)}' +
+      '.hzc-trk li span{display:grid;text-align:left;line-height:1.3}' +
+      '.hzc-trk li b{font-size:14px;font-weight:700;color:#0f172a;white-space:nowrap}' +
+      '.hzc-trk li small{font-size:12.5px;color:#64748b;white-space:nowrap}' +
+      '.hzc-trk li.ok small{color:#15803d;font-weight:600}' +
+      '.hzc-trk li.wait b{color:#64748b}' +
+      '.hzc-trk li.ln{width:44px;height:2px;border-radius:2px;background:linear-gradient(90deg,#16a34a,var(--brand,#1e40af))}' +
+      '@media (max-width:560px){.hzc-trk{gap:8px}.hzc-trk li.ln{width:18px}.hzc-trk li b{font-size:13px}.hzc-trk li small{font-size:12px}}';
+    document.head.appendChild(st);
+  })();
   (function () {
     if (document.getElementById('hz-det-css')) return;
     var st = document.createElement('style'); st.id = 'hz-det-css';
@@ -1696,7 +1787,7 @@
     if (M.full || M.band.key === 'short') return '';
     var c = chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })), n = nAi(M), show = !S.pass || isCr();
     return '<section class="hz-det" aria-labelledby="hzDetT"><div class="t"><h3 id="hzDetT">AI 작성률 상세 결과서</h3><p>' + (n ? 'AI 검출 문장 ' + n2(n) + '개 상세 분석' : '문장별 AI 점수와 검출 위치까지 세부 분석 결과를 확인하세요.') + '</p></div>' +
-      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 결과서 받기' + (show && c ? ' · ' + tk(c) + '토큰' : '') + '</span>' + ico('arrow') + '</button></section>';
+      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 결과서' + (S.pass ? '만' : '') + ' 받기' + (show && c ? ' · ' + tk(c) + '토큰' : '') + '</span>' + ico('arrow') + '</button></section>';
   }
   function autoFile() {   // 휴머나이징(토큰)이 끝나면 개선본 파일을 저절로 내려받음
     var F = S.fx; if (!F || !F.text || !window.AMTextIn || F.dl) return; F.dl = 1;
@@ -1782,7 +1873,7 @@
   function pdfName(M) { var b = String(S.docName || '').replace(/\.[a-z0-9]+$/i, '').replace(/_개선본$/, '').trim().slice(0, 60) || CERT_B.ko; return b + ((M && M.fix) || (S.src && S.src.applied) ? '_개선본' : '') + '_AI작성률검사_결과확인서.pdf'; }   // 2026.12.03 개선한 글을 새로 상세 검사한 결과서는 이름에 '_개선본'
   function pdfGet(auto, M0) {   // 결과확인서 PDF 파일 내려받기. 못 받으면 예전 인쇄 창(report). M0: 다듬은 결과 칸의 바꾼 글 판정(2026.12.02 23:1x)
     var M = M0 || S.res; if (!M || !M.full) return;
-    var fb = function () { if (auto && M0) { toast('상세 결과서 PDF를 저절로 받지 못했어요. 상세 결과서 다운로드 단추를 눌러 주세요.'); return; } if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 저절로 받기(개선한 글)가 안 되면 화면은 그대로 두고 알림만   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
+    var fb = function () { if (S.bothPdf === 'run' && !M0) { S.bothPdf = 'fail'; bothMark(); return; } if (auto && M0) { toast('상세 결과서 PDF를 저절로 받지 못했어요. 상세 결과서 다운로드 단추를 눌러 주세요.'); return; } if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 저절로 받기(개선한 글)가 안 되면 화면은 그대로 두고 알림만   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
     var key = (M.cn || '') + '|' + (M.chars || 0), name = M0 ? pdfName().replace(/(_개선본)?_AI작성률검사_결과확인서\.pdf$/, '_개선본_AI작성률검사_결과확인서.pdf') : pdfName(M);   // 2026.12.03 개선한 글의 결과서는 이름에 '_개선본'
     if (PDFS[key]) { if (saveAs(PDFS[key], name, '상세 결과서 PDF')) toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); return; }
     if (!S.pass || !window.fetch || !window.Blob || !window.Promise) { fb(); return; }
@@ -1797,7 +1888,8 @@
       .then(function (r) {
         if (!r || !r.ok || !r.b64) throw r || new Error('pdf');
         PDFS[key] = b64Blob(r.b64, 'application/pdf');
-        if (saveAs(PDFS[key], name, '상세 결과서 PDF')) { toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); stat('결과확인서 PDF를 내려받았습니다'); } else stat('결과확인서 PDF가 준비됐습니다. 다운로드 단추를 눌러 받아 주세요');
+        var sv = saveAs(PDFS[key], name, '상세 결과서 PDF'); if (S.bothPdf === 'run' && !M0) { S.bothPdf = sv ? 'ok' : 'ready'; bothMark(); }   // 2026.12.03 한 번에: 진행 창 줄
+        if (sv) { toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); stat('결과확인서 PDF를 내려받았습니다'); } else stat('결과확인서 PDF가 준비됐습니다. 다운로드 단추를 눌러 받아 주세요');
       })
       .catch(function () { var o = document.querySelector('.hz-toast'); if (o && o.parentNode) o.parentNode.removeChild(o); fb(); })
       .then(function () { PDF_RUN = null; busy(false); });
