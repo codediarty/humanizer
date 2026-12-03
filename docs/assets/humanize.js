@@ -1697,6 +1697,8 @@
   function autoFile() {   // 휴머나이징(토큰)이 끝나면 개선본 파일을 저절로 내려받음
     var F = S.fx; if (!F || !F.text || !window.AMTextIn || F.dl) return; F.dl = 1;
     setTimeout(function () { if (S.fx === F) { try { getFile(outKind(F.src)); } catch (e) { /* 단추로 받음 */ } } }, 600);
+    // 2026.12.03 대표 '저거 돌린건데 왜 PDF 자동으로 다운로드 안돼?': 개선한 글의 상세 결과서(PDF)도 이어서 저절로(이미 받은 상세 판정이라 토큰 더 안 빠짐)
+    if (F.after && F.after.full && S.pass && !(F.after.band && F.after.band.key === 'short')) setTimeout(function () { if (S.fx === F) { try { pdfGet(true, F.after); } catch (e2) { /* 단추로 받음 */ } } }, 2400);
   }
   function b64Blob(b, type) { var bin = atob(b), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Blob([u8], { type: type }); }
   function saveAs(blob, name) {
@@ -1758,8 +1760,8 @@
   function pdfName() { var b = String(S.docName || '').replace(/\.[a-z0-9]+$/i, '').replace(/_개선본$/, '').trim().slice(0, 60) || CERT_B.ko; return b + '_AI작성률검사_결과확인서.pdf'; }
   function pdfGet(auto, M0) {   // 결과확인서 PDF 파일 내려받기. 못 받으면 예전 인쇄 창(report). M0: 다듬은 결과 칸의 바꾼 글 판정(2026.12.02 23:1x)
     var M = M0 || S.res; if (!M || !M.full) return;
-    var fb = function () { if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
-    var key = (M.cn || '') + '|' + (M.chars || 0), name = pdfName();
+    var fb = function () { if (auto && M0) { toast('상세 결과서 PDF를 저절로 받지 못했어요. 상세 결과서 다운로드 단추를 눌러 주세요.'); return; } if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 저절로 받기(개선한 글)가 안 되면 화면은 그대로 두고 알림만   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
+    var key = (M.cn || '') + '|' + (M.chars || 0), name = M0 ? pdfName().replace(/_AI작성률검사_결과확인서\.pdf$/, '_개선본_AI작성률검사_결과확인서.pdf') : pdfName();   // 2026.12.03 개선한 글의 결과서는 이름에 '_개선본'
     if (PDFS[key]) { saveAs(PDFS[key], name); toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); return; }
     if (!S.pass || !window.fetch || !window.Blob || !window.Promise) { fb(); return; }
     if (PDF_RUN) return;
