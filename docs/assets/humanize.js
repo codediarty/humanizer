@@ -266,8 +266,14 @@
     var h = '<button type="button" class="k-btn k-btn-l k-btn-s hz37-back" data-act="sumback">' + ico('back') + '<span>뒤로</span></button>';
     if (S.res || S.fx) h += '<button type="button" class="k-btn k-btn-l k-btn-s hz37-new" data-act="new" title="글 칸을 비우고 다른 문서를 넣습니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>새 문서</span></button>';   // 2026.12.02 23:19 대표 '새 문서 단추는 어디 있어?'
     if (noHum || S.fx || !S.res) return h;
+    h += '<span class="hz37-br" aria-hidden="true"></span>';   // 2026.12.03: 낮추기 · 상세 결과서는 늘 둘째 줄(왼쪽 주 단추, 오른쪽 결과서)
     var t = Object.keys(S.edits).length ? buildText() : cur(), c = S.pass && isCr() ? ' · ' + tk(humCost(chunk(t).parts)) + '토큰' : '';
-    return h + '<button type="button" class="k-btn k-btn-p k-btn-s hz37-hum" data-act="sumhum">' + ico('pen') + '<span>AI 작성률 낮추기' + c + '</span></button>';
+    return h + '<button type="button" class="k-btn k-btn-p k-btn-s hz37-hum" data-act="sumhum">' + ico('pen') + '<span>AI 작성률 낮추기' + c + '</span></button>' + sumCert();
+  }
+  function sumCert() {   // 2026.12.03 10:07 대표 '저기 우측에도 상세 검사 결과서 PDF 다운로드가 있어야지': 받은 상세 결과면 바로 PDF, 아니면 상세 검사(토큰) 뒤 PDF 저절로
+    var M = S.res; if (!M || !M.band || M.band.key === 'short') return '';
+    var full = !!(M.full && S.pass), c = full ? 0 : chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })), show = !S.pass || isCr();
+    return '<span class="hz37-gap" aria-hidden="true"></span><button type="button" class="k-btn k-btn-l k-btn-s hz37-cert" data-act="sumcert" title="AI 작성률 상세 결과서(PDF)를 내려받습니다">' + ico('file') + '<span>' + (full ? '상세 결과서 다운로드' : '상세 결과서 받기' + (show && c ? ' · ' + tk(c) + '토큰' : '')) + '</span></button>';
   }
   function collapse(on, noHum) {   // 결과가 나오면 넣은 글은 한 줄로 접어 결과가 먼저 보이게. 13.37 noHum: 처리 중 · 다듬은 결과에서는 'AI 작성률 낮추기'를 빼고 '뒤로'만
     if (!sumEl || !inEl) return;
@@ -278,6 +284,8 @@
     } else { sumEl.hidden = true; inEl.hidden = false; box.classList.remove('folded'); }
   }
   box.addEventListener('click', function (e) {
+    var sc = e.target.closest('[data-act="sumcert"]');   // 2026.12.03 위 줄 상세 결과서
+    if (sc && box.contains(sc)) { if (S.busy || !S.res) return; if (S.res.full && S.pass) pdfGet(false); else { S.wantPdf = true; var ft0 = S.fullT; S.fullT = null; fullCheck(ft0); } return; }
     var sb = e.target.closest('[data-act="sumhum"], [data-act="sumback"]');   // 13.37
     if (sb && box.contains(sb)) {
       if (sb.getAttribute('data-act') === 'sumhum') { startHum(); return; }
@@ -526,6 +534,13 @@
     safe: '눈에 띄는 AI 작성 패턴이 적습니다. 한국휴머나이저 기준의 추정값이라 다른 검사기와 읽는 사람은 다르게 볼 수 있으니, 제출처의 AI 사용 규정을 함께 확인하세요.',
     short: J.SHORT + '자 이상, 가능하면 세 문장 이상을 넣어 다시 검사해 주세요.'
   };
+  /* 2026.12.03 10:07 · 10:11 대표 '20% 미만은 안전, 20~39 고위험, 40 이상 부적합(18%면 안전인데 왜 고위험)' · '카피휴먼도 동일한 기준':
+     화면 · 결과확인서의 판정은 AI 작성률로만 정함. 서버(한 조각) · 사이트(여러 조각)가 낸 판정을 여기서 맞춤. 검출 구간 · 문장 수는 근거로만 보여 줌 */
+  function rateBand(b, s) {
+    if (!b || b.key === 'short') return b;
+    var r = Math.round(+s.rate || 0), k = r >= J.UNFIT_RATE ? 'unfit' : r >= J.RISK_RATE ? 'risk' : 'safe';
+    return { key: k, ko: J.B[k][0], label: J.B[k][1], why: [k === 'unfit' ? 'AI 작성률 ' + r + '%(부적합 기준 ' + J.UNFIT_RATE + '% 이상)' : k === 'risk' ? 'AI 작성률 ' + r + '%(고위험 기준 ' + J.RISK_RATE + '% 이상)' : 'AI 작성률 ' + r + '%(안전 기준 ' + J.RISK_RATE + '% 미만)'] };
+  }
   function judge(s) {
     var why = [], mk = function (k, w) { return { key: k, ko: J.B[k][0], label: J.B[k][1], why: w }; };
     if (s.chars < J.SHORT) return mk('short', ['글자 수 ' + s.chars + '자(' + J.SHORT + '자 미만은 판단하지 않음)']);
@@ -619,7 +634,8 @@
       M.feat = Object.keys(fagg).map(function (k) { var o = fagg[k]; o.share = M.segAi ? Math.round(o.segs / M.segAi * 100) : 0; return o; }).sort(function (x, y) { return (y.segs - x.segs) || (y.n - x.n) || (x.cat - y.cat); });
       M.band = judge({ chars: M.chars, rate: M.rate, segN: M.segN, segAi: M.segAi, hi: M.lv.hi, mid: M.lv.mid, chat: M.chat });
     }
-    if (!HEAD[M.band.key]) M.band = { key: 'short', ko: J.B.short[0], label: J.B.short[1], why: M.band.why || [] };   // 모르는 판정은 보류로
+    if (!HEAD[M.band.key]) M.band = { key: 'short', ko: J.B.short[0], label: J.B.short[1], why: M.band.why || [] };
+    M.band = rateBand(M.band, M);   // 2026.12.03 대표: 판정은 AI 작성률로만(20% 미만 안전 · 20~39% 고위험 · 40% 이상 부적합)   // 모르는 판정은 보류로
     M.opinion = opinion(M); M.opDetail = full ? opDetail(M) : [];   // 의견은 늘 이 화면의 말(한 가지 표시)로
     M.level = M.band.key; M.levelKo = M.band.label; M.short = M.chars < 150;
     M.locked = !full; M.shown = M.sentences.filter(function (s) { return !s.lock && (s.g || s.ai); }).length;
@@ -1094,7 +1110,7 @@
   function rptHtml(M, t) {
     if (!S.pass) return '';
     /* 2026.11.22 대표: '결과서 받기'는 휴머나이징 뒤에 또 돈을 내라는 것처럼 보여 'AI 작성률 상세 진단'(선택 사항)으로. 빠지는 토큰은 그대로 적음 */
-    if (M.full) return '<div class="rpt"><button class="btn btn-g btn-l" type="button" data-act="report">' + ico('file') + '<span>상세 검사 결과서 PDF 다운로드</span></button><p class="price">이미 받은 상세 검사 결과라 토큰이 빠지지 않습니다.</p></div>';
+    if (M.full) return '<div class="rpt"><button class="btn btn-g btn-l" type="button" data-act="report">' + ico('file') + '<span>상세 결과서 다운로드</span></button><p class="price">이미 받은 상세 검사 결과라 토큰이 빠지지 않습니다.</p></div>';
     var rc = chkCost(chunk(t).parts.filter(function (p) { return p; }));
     return '<div class="rpt"><button class="btn btn-g btn-l" type="button" data-act="fullcheck" data-pdf>' + ico('file') + '<span>AI 작성률 상세 진단' + (isCr() && rc ? ' · ' + tk(rc) + '토큰' : '') + '</span></button>' +
       '<p class="price"><span class="lead">AI 작성 구간을 상세히 확인하세요. (선택 사항)</span>' + (isCr() ? (rc ? '남은 토큰에서 ' + tk(rc) + '토큰이 빠집니다.' : '600자 이하 글이라 토큰이 빠지지 않습니다.') : '') + '</p></div>';
@@ -1427,7 +1443,7 @@
       unlockHtml(rest ? (F.changes ? '나머지 ' + n2(rest) + '자도 이렇게 다듬어 드려요' : '나머지 ' + n2(rest) + '자까지 글 전체를 다듬어 드려요') : '바꾼 이유와 다른 버전까지 보기',
         '글 전체 휴머나이징으로 바꾼 이유와 다른 버전, 다듬기 전후 AI 작성률, 숫자와 인용을 지켰는지 확인, 다듬은 파일 받기까지 열립니다.' + (needA ? ' 이 글(' + n2(allT.length) + '자)은 ' + tkw(needA) + '입니다.' : ''),
         '<button class="btn btn-p" type="button" data-act="humall">' + ico('pen') + '<span>글 전체 휴머나이징 · ' + tk(needA) + '토큰</span></button>') +
-      (S.res ? '<div class="hz7-acts"><button class="btn btn-g" type="button" data-act="backres">검사 결과로 돌아가기</button></div>' : '') + '</div>';
+      (S.res ? '<div class="hz7-acts"><button class="btn btn-g" type="button" data-act="backres">최초 검사 결과</button></div>' : '') + '</div>';
     toOut();
   }
   btnP.addEventListener('click', function () { if (S.humWant) startHum(); else hum(); });   // 2026.11.21 '휴머나이징 하기'로 들어오면 무료 맛보기 없이 바로 글 전체(토큰 없으면 이 글 맞춤 충전 창)
@@ -1502,7 +1518,7 @@
       s && s.hasDoc ? '글이 많이 바뀌어 올린 파일과 문단을 맞출 수 없어 새 워드 파일로 드립니다.' : '';
     var more = k === 'txt' || k === 'md' ? '<button class="btn btn-g btn-s" type="button" data-act="getfile" data-kind="docx">워드(.docx)</button>' :
       (k === 'pdf' ? '<button class="btn btn-g btn-s" type="button" data-act="getfile" data-kind="docx">워드(.docx)</button>' : '') + '<button class="btn btn-g btn-s" type="button" data-act="getfile" data-kind="txt">텍스트(.txt)</button>';
-    return '<div class="hz12-files">' + ico('download') + '<div class="t"><b>다듬은 글 받기</b>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div><div class="b"><button class="btn btn-p btn-s" type="button" data-act="getfile" data-kind="' + k + '">' + esc(OUT_LBL[k] || OUT_LBL.docx) + '</button>' + more + '</div></div>';
+    return '<div class="hz12-files">' + ico('download') + '<div class="t"><b>결과물 다운로드</b>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div><div class="b"><button class="btn btn-p btn-s" type="button" data-act="getfile" data-kind="' + k + '">' + esc(OUT_LBL[k] || OUT_LBL.docx) + '</button>' + more + '</div></div>';
   }
   function dlTop(F) {   // 11.23 대표: 결과 칸 오른쪽 위에 'AI 작성률 낮춘 파일 다운로드'(파란 단추, 아래 '다듬은 글 받기'의 첫 단추와 같은 파일) · '더 줄이기'(흰 단추, 바꾼 글로 한 번 더 휴머나이징). 19:53 대표 '그게 메인이니까 … 파란색, 더 줄이기는 흰색'
     var b = '';   // 11.23 19:53 대표 '새글 넣기는 … 저기서는 지워도되고': 이 칸에서는 뺌(넣은 글 위 줄의 '새 글'은 그대로)
@@ -1511,7 +1527,7 @@
       var cf = !!(F.after.full && S.pass), cc = cf ? 0 : chkCost(chunk(F.text).parts.filter(function (p) { return p; }));
       b += '<button class="btn btn-g btn-s hz9-cert" type="button" data-act="fxcert" title="바꾼 글의 AI 작성률 결과확인서(PDF)를 내려받습니다" aria-label="바꾼 글 상세 결과서(PDF) 다운로드">' + ico('file') + '<span>상세 결과서 다운로드' + (cc && (!S.pass || isCr()) ? ' · ' + tk(cc) + '토큰' : '') + '</span></button>';
     }
-    if (F && F.kind === 'pro' && F.text && S.pass) b += '<button class="btn btn-g btn-s hz9-less" type="button" data-act="more" title="바꾼 글로 한 번 더 휴머나이징합니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>더 줄이기' + (isCr() ? ' · ' + tk(humCost(chunk(F.text).parts)) + '토큰' : '') + '</span></button>';
+    if (F && F.kind === 'pro' && F.text && S.pass) b += '<button class="btn btn-g btn-s hz9-less" type="button" data-act="more" title="바꾼 글로 한 번 더 휴머나이징합니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>AI 작성률 더 낮추기' + (isCr() ? ' · ' + tk(humCost(chunk(F.text).parts)) + '토큰' : '') + '</span></button>';
     return b ? '<div class="hz9-cmp-act">' + b + '</div>' : '';
   }
   function baseName() { var n = (S.src && (!S.src.edited || srcLike(cur())) && S.src.name) || '한국휴머나이저'; return n.replace(/\.[^.]+$/, '').slice(0, 60) || '한국휴머나이저'; }
@@ -1545,28 +1561,29 @@
     var F = S.fx, A = F.after, ops = clump(diff(F.src, F.text)), changes = hunks(ops);
     var clean = ops.map(function (o) { return o[0] === '=' ? esc(o[1]) : o[0] === '+' ? (o[1].trim() ? '<mark>' + esc(o[1]) + '</mark>' : esc(o[1])) : ''; }).join('');
     var dv = ops.map(function (o) { return o[0] === '=' ? esc(o[1]) : o[0] === '+' ? '<ins>' + esc(o[1]) + '</ins>' : '<del>' + esc(o[1]) + '</del>'; }).join('');
-    var pro = F.kind === 'pro', lbl = '바꾼 글', btnL = lbl + ' 검사 결과 보기', tabs = [['text', lbl], ['diff', '바뀐 곳']];
+    var pro = F.kind === 'pro', lbl = '바꾼 글', btnL = '결과 확인', tabs = [['text', lbl], ['diff', '바뀐 곳']];
     if (F.applied.length) tabs.push(['why', '바꾼 이유 ' + F.applied.length]);
     if (!pro && F.left.length) tabs.push(['left', '직접 손볼 곳 ' + F.left.length]);
     var d = A.rate - F.beforeRate, TN = { plain: '한다체', polite: '해요체', formal: '습니다체' }[F.tone] || '', ab = A.band;
-    var h2 = d < 0 ? 'AI 작성률이 ' + (-d) + '%p 내려갔습니다' : d > 0 ? 'AI 작성률이 ' + d + '%p 올라갔습니다' : changes ? 'AI 작성률은 그대로입니다' : '바꿀 곳이 거의 없었습니다';
+    var h2 = d < 0 ? 'AI 작성률 ' + (-d) + '%p 감소' : d > 0 ? 'AI 작성률 ' + d + '%p 증가' : changes ? 'AI 작성률 변화 없음' : '바꿀 곳이 거의 없었습니다';   // 2026.12.03 대표 표
     var rs = ab ? (ab.why || []).map(whyMain).join(', ') : '';
-    var sub = ab ? (ab.key === 'safe' ? lbl + '은 AI 패턴 낮음(안전)입니다. 눈에 띄는 AI 작성 패턴이 적습니다.' : ab.key === 'short' ? '' : lbl + '은 ' + headOf(ab) + '(' + ab.ko + ')입니다.' + (rs ? ' 남은 근거: ' + rs + '.' : '')) : '';
-    var tip = ab && ab.key === 'unfit' ? (pro ? '아직 AI 패턴이 남아 있습니다. ' + (S.pass ? '“더 줄이기”로 한 번 더 변환하거나, ' : '') + '“' + btnL + '”를 누른 뒤 검출 문장에 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.' : '글의 짜임과 흐름에 AI 패턴이 남아 있으면 판정이 바로 바뀌지 않습니다. 검출 문장을 눌러 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.')
-      : ab && ab.key === 'risk' ? (pro && S.pass ? '“더 줄이기”로 한 번 더 변환하면 AI 작성률이 더 내려갑니다. ' : '') + '남은 검출 문장은 “' + btnL + '”를 누른 뒤 확인하고, 눌러서 직접 고쳐 쓸 수 있습니다.' : '';
+    var seg = A.segN ? 'AI 검출 구간 ' + n2(A.segAi || 0) + '/' + n2(A.segN) : '';   // 2026.12.03 대표: 'AI 검출 구간 19/110 · 추가 개선 가능'
+    var sub = !ab || ab.key === 'short' ? '' : (seg ? seg + ' · ' : '') + (ab.key === 'safe' ? 'AI 작성률 ' + J.RISK_RATE + '% 미만' : '추가 개선 가능');
+    var tip = ab && ab.key === 'unfit' ? (pro ? '아직 AI 패턴이 남아 있습니다. ' + (S.pass ? '“AI 작성률 더 낮추기”로 한 번 더 변환하거나, ' : '') + '“' + btnL + '”에서 검출 문장에 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.' : '글의 짜임과 흐름에 AI 패턴이 남아 있으면 판정이 바로 바뀌지 않습니다. 검출 문장을 눌러 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.')
+      : ab && ab.key === 'risk' ? (pro && S.pass ? '“AI 작성률 더 낮추기”로 한 번 더 변환하면 AI 작성률이 더 내려갑니다. ' : '') + '남은 검출 문장은 “' + btnL + '”에서 보고, 눌러서 직접 고쳐 쓸 수 있습니다.' : '';
     var tags = '<li class="on">휴머나이징</li>' + (pro ? '<li>말투 자동 · ' + (TN || '원문 그대로') + '</li>' : '') + (F.variant ? '<li>버전 ' + (F.variant + 1) + '</li>' : '') + '<li>바꾼 곳 <b>' + changes + '</b></li>';
     var f = F.facts, facts = '<div class="hz7-facts2' + (f.missing.length ? ' bad' : '') + '">' + ico(f.missing.length ? 'alert' : 'check') + '<span>' + (f.missing.length ? '원문의 숫자와 인용 가운데 ' + lbl + '에서 찾지 못한 것: ' + esc(f.missing.join(', ')) + '. 꼭 대조해 주세요.' : f.total ? '원문의 숫자, 인용, 고유명사 ' + f.total + '개를 그대로 지켰습니다.' : '바꾸면 안 되는 숫자나 인용이 없는 글입니다.') + '</span></div>';
     var arrow = '<span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>' + (d ? '<b class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '%p</b>' : '') + '</span>';
     out.innerHTML = '<div class="hz7-res hz9">' + paidBar() + '<section class="hz9-cmp ' + (ab ? bandCls(ab.key) : 'is-n') + '"><div class="hz9-cmp-h"><ul class="hz9-tagl">' + tags + '</ul><h2>' + h2 + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + dlTop(F) + '</div>' +
-      '<div class="hz9-ba">' + cmpSide('바꾸기 전', F.beforeRate, F.beforeBand || null, 'from') + arrow + cmpSide('바꾼 뒤', A.rate, ab || null, 'to') + '</div>' +
+      '<div class="hz9-ba">' + cmpSide('개선 전', F.beforeRate, F.beforeBand || null, 'from') + arrow + cmpSide('개선 후', A.rate, ab || null, 'to') + '</div>' +
       (tip ? '<div class="hz9-tip">' + ico('info') + '<span>' + esc(tip) + '</span></div>' : '') + '</section>' +
       '<div class="hz7-vt" role="tablist">' + tabs.map(function (t, k) { return '<button type="button" role="tab" data-fv="' + t[0] + '" aria-selected="' + (k ? 'false' : 'true') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div data-fp="text"><div class="hz7-text" tabindex="0" role="region" aria-label="바꾼 글">' + clean + '</div></div><div data-fp="diff" hidden><div class="hz7-text" tabindex="0" role="region" aria-label="바뀐 곳">' + dv + '</div></div>' +
       (F.applied.length ? '<div data-fp="why" hidden>' + chgList(F.applied) + '</div>' : '') + (!pro && F.left.length ? '<div data-fp="left" hidden>' + chgList(F.left.map(function (a) { return { t: a.t || '', why: a.why, catKo: a.catKo }; })) + '</div>' : '') +
       facts + (!pro && F.fallback ? '<p class="hz7-fineprint">' + (F.fallback === 'off' ? '지금은 말투까지 바꾸는 엔진을 쓸 수 없어 남은 검사 횟수로 기본 엔진(표현 고치기)으로 바꿨습니다. 말투와 문장 흐름까지 바꾸려면 잠시 뒤 다시 휴머나이징해 주세요.' : '휴머나이징 횟수를 다 써서 남은 검사 횟수로 기본 엔진(표현 고치기)으로 바꿨습니다. 말투와 문장 흐름까지 바꾸려면 휴머나이징 횟수가 필요합니다.') + '</p>' : '') + (changes === 0 ? '<p class="hz7-fineprint">AI 말버릇으로 볼 만한 곳이 거의 없어 원문을 그대로 두었습니다.</p>' : '') + (F.toneNote ? '<p class="hz7-fineprint">' + esc(F.toneNote) + '</p>' : F.toneMiss ? '<p class="hz7-fineprint">말투를 바꾸지 못한 문장 ' + n2(F.toneMiss) + '개는 원래 말투로 두었습니다(인용, 물음, 뜻이 갈리는 끝맺음). 바뀐 곳 탭에서 확인해 주세요.</p>' : '') +
       fileBar(F) +
-      '<div class="hz7-acts"><button class="btn btn-g" type="button" data-act="usefix">' + btnL + '</button><button class="btn btn-g" type="button" data-act="copyfix">' + lbl + ' 복사</button>' + (pro ? '<button class="btn btn-g" type="button" data-act="proagain">다른 버전으로' + (isCr() ? ' · ' + tk(humCost(chunk(F.src).parts)) + '토큰' : '(휴머나이징 1회)') + '</button>' : '') + (S.res ? '<button class="btn btn-g" type="button" data-act="backres">검사 결과로 돌아가기</button>' : '') + '</div>' +
-      '<p class="hz7-fineprint">“' + btnL + '”는 ' + lbl + '의 판정 결과를 그대로 보여 주므로 ' + (isCr() ? '토큰이 더 빠지지 않습니다' : '이용권 횟수를 더 쓰지 않습니다') + '. AI 작성률과 판정은 추정값입니다.</p></div>';
+      '<div class="hz7-acts"><button class="btn btn-g" type="button" data-act="usefix">' + btnL + '</button><button class="btn btn-g" type="button" data-act="copyfix">텍스트 복사</button>' + (pro ? '<button class="btn btn-g" type="button" data-act="proagain">AI 작성률 더 낮추기' + (isCr() ? ' · ' + tk(humCost(chunk(F.src).parts)) + '토큰' : '(휴머나이징 1회)') + '</button>' : '') + (S.res ? '<button class="btn btn-g" type="button" data-act="backres">최초 검사 결과</button>' : '') + '</div>' +
+      '<p class="hz7-fineprint">“' + btnL + '”은 개선한 글의 판정 결과를 그대로 보여 주므로 ' + (isCr() ? '토큰이 더 빠지지 않습니다' : '이용권 횟수를 더 쓰지 않습니다') + '. AI 작성률과 판정은 추정값입니다.</p></div>';
     stat(h2 + '. ' + (sub || ''));
   }
   out.addEventListener('click', function (e) {
@@ -1641,6 +1658,26 @@
       '.hz42 .hz42-st li span{flex:none}' +
       '.hz42.hz38-load .hz42-st{grid-template-columns:minmax(0,1fr);max-width:340px}' +
       '.hz42.hz38-load .hz42-st li{justify-content:flex-start;text-align:left;border-radius:12px;padding:7px 12px 7px 8px}' +
+      // 2026.12.03 대표 '저 박스 크기 자체를 좀 키워줘': 오른쪽 단추 묶음을 왼쪽 글(꼬리표 · 제목 · 설명) 높이만큼 크게. PC 는 머리를 두 칸 격자로(단추 묶음이 글 높이를 채움)
+      '.hz9-cmp-act .btn{height:46px;min-height:46px;padding:0 20px;gap:8px;font-size:15px;font-weight:600;border-radius:12px;letter-spacing:-.01em}' +
+      '.hz9-cmp-act .ico,.hz9-cmp-act .hz9-cert .ico{width:18px;height:18px}' +
+      '@media (min-width:1001px){.hz7-res.hz9 .hz9-cmp-h:has(.hz9-cmp-act){grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:start}' +
+      '.hz7-res.hz9 .hz9-cmp-h:has(.hz9-cmp-act) > :not(.hz9-cmp-act){grid-column:1}' +
+      '.hz7-res.hz9 .hz9-cmp-h:has(.hz9-cmp-act) .hz9-tagl,.hz7-res.hz9 .hz9-cmp-h:has(.hz9-cmp-act) > h2,.hz7-res.hz9 .hz9-cmp-h:has(.hz9-cmp-act) > p{padding-right:0}' +
+      '.hz7-res.hz9 .hz9-cmp-h .hz9-cmp-act{position:static;grid-column:2;grid-row:1 / span 3;align-self:stretch;justify-self:end;display:grid;grid-template-columns:auto;grid-auto-rows:minmax(46px,1fr);gap:10px;margin:0}' +
+      '.hz7-res.hz9 .hz9-cmp-h .hz9-cmp-act:has(.hz9-cert):has(.hz9-less){grid-template-columns:auto auto}' +
+      '.hz7-res.hz9 .hz9-cmp-h .hz9-cmp-act:has(> .btn:only-child){align-self:start}' +
+      '.hz7-res.hz9 .hz9-cmp-h .hz9-cmp-act .btn{height:auto}}' +
+      '@media (min-width:1001px) and (max-width:1180px){.hz9-cmp-act .btn{padding:0 16px;font-size:14.5px}}' +
+      '@media (max-width:520px){.hz9-cmp-act .btn{height:auto;min-height:46px;padding:8px 16px;font-size:15px}}' +
+      // 2026.12.03 2단계 위 줄: 둘째 줄 왼쪽 'AI 작성률 낮추기'(주) · 오른쪽 '상세 결과서'(흰 단추, 같은 높이)
+      '.hz12-sum:has(.hz37-br){row-gap:0}' +
+      '.hz12-sum .hz37-br{flex:0 0 100%;height:0}' +
+      '.hz12-sum .hz37-br ~ .hz37-hum,.hz12-sum .hz37-br ~ .hz37-cert{margin-top:10px}' +
+      '.hz12-sum .hz37-gap{flex:1 1 0;min-width:0}' +
+      '.hz12-sum .hz37-cert{flex:none;height:44px;padding:0 18px;gap:7px;font-size:14.5px;font-weight:600;border-radius:12px;box-shadow:none}' +
+      '.hz12-sum .hz37-cert .ico{width:17px;height:17px}' +
+      '@media (max-width:520px){.hz12-sum .hz37-gap{display:none}.hz12-sum .hz37-cert{flex:1 1 100%;justify-content:center;height:44px}}' +
       '@media (min-width:1001px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){display:grid;grid-template-columns:auto auto;align-items:stretch}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}.hz9-cmp-h:has(.hz9-cert):has(.hz9-less) > h2{padding-right:420px}}' +
       '@media (min-width:521px) and (max-width:1000px){.hz9-cmp-act:has(.hz9-cert):has(.hz9-less){grid-template-columns:1fr 1fr}.hz9-cmp-act:has(.hz9-less) .hz9-cert{order:3;grid-column:1 / -1}.hz9-cmp-act:has(.hz9-cert) .hz9-less{order:2}}' +
       '.hz-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));padding:12px 18px;border-radius:12px;background:rgba(15,23,42,.92);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);word-break:keep-all;text-align:center}';
@@ -1654,8 +1691,8 @@
   function detHtml(M) {   // 무료 결과: 휴머나이징 칸 아래 '상세 검사 결과서 PDF 다운로드'(누르면 토큰 검사 → 끝나면 PDF 저절로)
     if (M.full || M.band.key === 'short') return '';
     var c = chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })), n = nAi(M), show = !S.pass || isCr();
-    return '<section class="hz-det" aria-labelledby="hzDetT"><div class="t"><h3 id="hzDetT">상세 검사 결과서 PDF 다운로드</h3><p>' + (n ? 'AI 패턴으로 검출된 ' + n2(n) + '개 문장의 세부 분석 결과를 확인하세요.' : '문장별 AI 점수와 검출 위치까지 세부 분석 결과를 확인하세요.') + '</p></div>' +
-      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 검사 결과 열람하기' + (show && c ? ' · ' + tk(c) + '토큰' : '') + '</span>' + ico('arrow') + '</button></section>';
+    return '<section class="hz-det" aria-labelledby="hzDetT"><div class="t"><h3 id="hzDetT">AI 작성률 상세 결과서</h3><p>' + (n ? 'AI 검출 문장 ' + n2(n) + '개 상세 분석' : '문장별 AI 점수와 검출 위치까지 세부 분석 결과를 확인하세요.') + '</p></div>' +
+      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 결과서 받기' + (show && c ? ' · ' + tk(c) + '토큰' : '') + '</span>' + ico('arrow') + '</button></section>';
   }
   function autoFile() {   // 휴머나이징(토큰)이 끝나면 개선본 파일을 저절로 내려받음
     var F = S.fx; if (!F || !F.text || !window.AMTextIn || F.dl) return; F.dl = 1;
@@ -1670,7 +1707,7 @@
   function certLib() {
     if (window.AMCert && AMCert.doc) return Promise.resolve(window.AMCert);
     return new Promise(function (ok, no) {
-      var sc = document.createElement('script'); sc.src = '/assets/cert.js?v=20261202e';
+      var sc = document.createElement('script'); sc.src = '/assets/cert.js?v=20261203a';
       sc.onload = function () { if (window.AMCert && AMCert.doc) { CERT_ST = 2; ok(window.AMCert); } else no(new Error('cert')); };
       sc.onerror = function () { no(new Error('cert')); };
       document.head.appendChild(sc);
@@ -1746,7 +1783,7 @@
     if (!window.AMCert) {
       if (CERT_ST === 1) return true;
       CERT_ST = 1;
-      var sc = document.createElement('script'); sc.src = '/assets/cert.js?v=20261202e';
+      var sc = document.createElement('script'); sc.src = '/assets/cert.js?v=20261203a';
       sc.onload = function () { CERT_ST = window.AMCert ? 2 : -1; report(); };
       sc.onerror = function () { CERT_ST = -1; report(); };
       document.head.appendChild(sc);
