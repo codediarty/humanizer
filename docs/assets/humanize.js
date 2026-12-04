@@ -1290,6 +1290,7 @@
       return;
     }
     if (t.length > PAID_MAX) { out.innerHTML = '<div class="hz7-err">한 번에 20만 자까지 휴머나이징합니다.</div>'; return; }
+    var st = S.moreT != null && t === S.moreT;   // 2026.12.04 '더 줄이기'로 넣은 글을 고치지 않고 돌릴 때만
     var C = chunk(t), J = jobFor('h', t, S.variant), todo = C.parts.filter(function (p, i) { return !J.done[i]; });   // 13.42 실패한 작업을 이어서 하면 끝난 조각은 그대로(서버도 같은 조각은 한 번만 뺌)
     if (isCr()) { if (!J.cont && humCost(todo) > crLeft()) { out.innerHTML = lowHtml('AI 휴머나이징', t.length, humCost(todo), '첫 문단 무료로 보기'); S.retry = function () { pro(false, true); }; return; } }
     else if (S.ps && todo.length > S.ps.proLeft) { out.innerHTML = '<div class="hz7-err"><b>휴머나이징 횟수가 모자라요</b><span>' + (C.parts.length > 1 ? '이 글은 6,000자씩 ' + C.parts.length + '번으로 나눠 바꿔 휴머나이징 ' + C.parts.length + '회가 필요합니다.' : '이 글을 바꾸려면 휴머나이징 1회가 필요합니다.') + ' 남은 휴머나이징은 ' + S.ps.proLeft + '회입니다.</span><div class="row"><button class="btn btn-p btn-s" type="button" data-buy="best">토큰 충전</button></div></div>'; return; }
@@ -1297,7 +1298,8 @@
     var tn = J.tn || tone(), doneH = C.parts.length - todo.length; if (J.tn) S.toneUsed = J.tn;
     par(C.parts, function (part, i) {
       if (J.done[i]) return Promise.resolve(J.done[i]);   // 13.42 이미 받은 조각
-      return call('am.humanize', { text: part, tone: tn, variant: S.variant, pass: S.pass }, 150000, J.id + '.' + i).then(function (r) { if (tn === 'auto' && r.tone) { tn = r.tone; S.toneUsed = r.tone; J.tn = r.tone; } J.done[i] = r; prog(HUM_L, ++doneH, C.parts.length); return r; });
+      var dq = { text: part, tone: tn, variant: S.variant, pass: S.pass }; if (st) dq.strong = 1;
+      return call('am.humanize', dq, 150000, J.id + '.' + i).then(function (r) { if (tn === 'auto' && r.tone) { tn = r.tone; S.toneUsed = r.tone; J.tn = r.tone; } J.done[i] = r; prog(HUM_L, ++doneH, C.parts.length); return r; });
     }, function () { return tn !== 'auto'; })
       .then(function (rs) {
         J.ok = true;
@@ -1615,6 +1617,7 @@
     var F = S.fx; if (!F || S.busy) return;
     ta.value = F.text; if (S.src) S.src.applied = true; count();
     S.res = F.after; S.res.at = new Date(); S.edits = {}; S.sel = -1; S.fxLast = F; S.fx = null; histSet('res');
+    S.moreT = cur();   // 2026.12.04 '더 줄이기'로 넣은 이 글(그대로)만 서버에 strong:1(HUM 2.6 강하게 줄이기). 처음 1회는 그대로
     hum();
   }
   /* 2026.12.02 23:1x 대표('휴머나이징 끝난 화면 오른쪽 아래에 AI 작성률 상세 결과서도 다운로드 · 형제 다', '사용하는데 편해야'):
