@@ -67,7 +67,7 @@
     { id: 'lt', name: '라이트', price: 9900, list: 19800, cr: 100, base: 100, per: '99원', who: '가볍게 AI 작성률 낮추기', doc: '레포트', pg: 10 },
     { id: 'pl', name: '플러스', price: 19900, list: 39800, cr: 350, base: 350, per: '약 57원', who: '합리적으로 AI 작성률 낮추기', doc: '레포트', pg: 35 },
     { id: 'pr', name: '프로', price: 39900, list: 79800, cr: 1000, base: 1000, per: '약 40원', save: 30, badge: '추천 요금제', best: 1, who: '더 강력하게 AI 작성률 낮추기', doc: '논문', pg: 100 },
-    { id: 'mx', name: '맥스', price: 69900, list: 139800, cr: 2000, base: 2000, per: '약 34원', save: 39, badge: '최대 할인 혜택', top: 1, who: '넉넉한 토큰으로 반복 낮추기', doc: '논문', pg: 250 }
+    { id: 'mx', name: '맥스', price: 69900, list: 139800, cr: 2000, base: 2000, per: '약 34원', save: 40, saveTx: '약 40%', badge: '최대 할인 혜택', top: 1, who: '넉넉한 토큰으로 반복 낮추기', doc: '논문', pg: 250 }
   ];   // 13.24 doc · pg = '레포트(라이트 · 플러스) · 논문(프로 · 맥스) 검사와 휴머나이징 약 몇 페이지'(대표가 정한 값. 1페이지 약 1,200자로 셈한 값보다 적거나 같음: build.py CREDITS 와 같게)
   var PG_CHARS = 1200;
   var RPT = 'AI 작성률 결과서';   // 13.30 토큰으로 받는 전체 검사의 이름(왼쪽 단추 · 무료 결과의 안내 단추). 대표: '리포트'보다 '결과서'
@@ -268,7 +268,16 @@
     if (noHum || S.fx || !S.res) return h;
     h += '<span class="hz37-br" aria-hidden="true"></span>';   // 2026.12.03: 낮추기 · 상세 결과서는 늘 둘째 줄(왼쪽 주 단추, 오른쪽 결과서)
     var t = Object.keys(S.edits).length ? buildText() : cur(), c = S.pass && isCr() ? ' · ' + tk(humCost(chunk(t).parts)) + '토큰' : '';
+    if (sumTri()) return h + sumTriHtml(t);   // 2026.12.04 대표: 무료 검사 결과에도 한 번에 · 만 낮추기 · 상세 결과서만, 잘 보이게
     return h + '<button type="button" class="k-btn k-btn-p k-btn-s hz37-hum" data-act="sumhum">' + ico('pen') + '<span>AI 작성률 낮추기' + c + '</span></button>' + sumCert();
+  }
+  function sumTri() { var M = S.res; return !!(M && M.band && M.band.key !== 'short' && !(M.full && S.pass)); }   // 상세 결과를 아직 안 받은 검사 결과(무료 검사 포함)
+  function sumTriHtml(t) {
+    var M = S.res, show = !S.pass || isCr(), kb = bothCost(S.fullT || srcText()), h = humCost(chunk(t).parts), cc = chkCost(chunk(M.src || '').parts.filter(function (x) { return x; }));
+    return '<div class="hz37-tri" role="group" aria-label="AI 작성률 낮추기 · 상세 결과서">' +
+      '<button type="button" class="k-btn k-btn-p hz37-both" data-act="sumboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 상세 결과서 PDF 제공</small></span>' + (show ? '<span class="tk">' + tk(kb.h + kb.c) + '토큰</span>' : '') + '</button>' +
+      '<button type="button" class="k-btn k-btn-l hz37-one" data-act="sumhum">' + ico('pen') + '<span class="tx">AI 작성률만 낮추기' + (show ? '<small class="tkn"><i> · </i>' + tk(h) + '토큰</small>' : '') + '</span></button>' +
+      '<button type="button" class="k-btn k-btn-l hz37-rep" data-act="sumcert">' + ico('file') + '<span class="tx">상세 결과서만 받기' + (show && cc ? '<small class="tkn"><i> · </i>' + tk(cc) + '토큰</small>' : '') + '</span></button></div>';
   }
   function sumCert() {   // 2026.12.03 10:07 대표 '저기 우측에도 상세 검사 결과서 PDF 다운로드가 있어야지': 받은 상세 결과면 바로 PDF, 아니면 상세 검사(토큰) 뒤 PDF 저절로
     var M = S.res; if (!M || !M.band || M.band.key === 'short') return '';
@@ -286,6 +295,8 @@
   box.addEventListener('click', function (e) {
     var sc = e.target.closest('[data-act="sumcert"]');   // 2026.12.03 위 줄 상세 결과서
     if (sc && box.contains(sc)) { if (S.busy || !S.res) return; if (S.res.full && S.pass) pdfGet(false); else { S.wantPdf = true; var ft0 = S.fullT; S.fullT = null; fullCheck(ft0); } return; }
+    var sw = e.target.closest('[data-act="sumboth"]');   // 2026.12.04 위 줄 한 번에
+    if (sw && box.contains(sw)) { bothStart(); return; }
     var sb = e.target.closest('[data-act="sumhum"], [data-act="sumback"]');   // 13.37
     if (sb && box.contains(sb)) {
       if (sb.getAttribute('data-act') === 'sumhum') { startHum(); return; }
@@ -1104,7 +1115,7 @@
     else price = '이 글 전체는 <b>' + tk(cost) + '토큰</b>이에요. ' + esc(pk.name) + ' ' + tk(pk.cr) + '토큰(' + n2(pk.price) + '원)' + (pk.cr >= cost ? '이면 다듬고 <b>' + tk(pk.cr - cost) + '토큰</b>이 남아 다음 글에도 씁니다.' : '에 모자라는 만큼은 같은 코드에 충전해 이어서 다듬습니다.') + ' 결제하면 바로 메일로 토큰 코드가 오고, 이 글은 이어서 다듬어 드립니다.';
     return '<section class="hz12-next ' + bandCls(k) + (hot ? ' hot' : sig ? ' sig' : ' calm') + '" aria-labelledby="hzNextT"><div class="l"><h3 id="hzNextT">' + (hot ? esc(title).replace('AI 작성률은 낮추세요.', '<span class="nb"><em>AI 작성률</em>은 낮추세요.</span>') : esc(title)) + '</h3><p class="sub">' + esc(sub) + '</p>' +
       '<ul>' + li.map(function (x) { return '<li>' + ico('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div>' +
-      (S.pass && !M.full ? '<div class="r hzc">' + bothBtns(t) + '<p class="price"><span class="lead">개선된 문서는 바로 파일로 받을 수 있어요.</span>' + bothPrice(t, price) + '</p>' :   // 2026.12.03 한 번에 단추
+      (!M.full ? '<div class="r hzc">' + bothBtns(t) + '<p class="price"><span class="lead">개선된 문서는 바로 파일로 받을 수 있어요.</span>' + bothPrice(t, price) + '</p>' :   // 2026.12.03 한 번에 단추
       '<div class="r"><button class="btn btn-p btn-l" type="button" data-act="humall">' + ico('pen') + '<span>' + (S.pass ? '글 전체 휴머나이징 · ' + tk(cost) + '토큰' : '충전하고 글 전체 휴머나이징') + '</span></button><p class="price"><span class="lead">AI 작성률을 줄이고 원문의 의미는 유지합니다.</span>' + price + '</p>') +
       (S.pass ? '' : '<p class="hz44-safe">' + ico('lock') + '<span><b>성균관컨설팅 안전결제</b> · 회원가입 없이 · 카드 · 토스페이 · 계좌이체</span></p>') +   // 13.44(2026.11.26 대표 '운영사 · 안전결제는 적절한 위치에, 조잡하지 않게'): 토큰 코드가 없을 때 결제 단추 아래 한 줄
       (S.pass ? '' : '<button class="btn btn-g" type="button" data-act="humfree">' + freeTaste(t).part + ' 무료로 먼저 보기</button><button type="button" class="hz7-link" data-code data-intent="hum">토큰 코드가 있어요</button>') + (M.full ? rptHtml(M, t) : '') +
@@ -1194,7 +1205,7 @@
     if (act === 'report') { pdfGet(false); return; }   // 2026.12.02 밤: 인쇄 창 대신 PDF 파일(못 받으면 인쇄 창)
     if (act === 'pick') { if (fileIn) fileIn.click(); return; }   // 13.24 빈 글 안내의 '파일 올리기'
     if (act === 'humall') { startHum(); return; }
-    if (act === 'humboth') { both(); return; }   // 2026.12.03 휴머나이징 + 상세 결과서 한 번에
+    if (act === 'humboth') { bothStart(); return; }   // 2026.12.03 휴머나이징 + 상세 결과서 한 번에
     if (act === 'humfree') { setStep(3); pro(false, true); return; }
     if (act === 'fullcheck') { S.wantPdf = b.hasAttribute('data-pdf'); var ft = S.fullT; S.fullT = null; fullCheck(ft); return; }   // 다듬기 칸의 결과서 단추면 받은 뒤 바로 저장 창
     if (act === 'getfile') { getFile(b.getAttribute('data-kind')); return; }
@@ -1368,7 +1379,7 @@
     S.intent = ''; ssset('am_hz_intent', null);
     jobLoad(j).then(function () {
       if (!cur().replace(/\s+/g, '')) { jobDrop(); return; }
-      var go = function () { jobDrop(); if (j.act === 'hum') { setStep(3); S.okHum = true; try { hum(); } finally { S.okHum = false; } } else check(cur(), { ok: true, paid: true }); };
+      var go = function () { jobDrop(); if (j.act === 'hum') { setStep(3); S.okHum = true; try { hum(); } finally { S.okHum = false; } } else if (j.act === 'both') bothResume(cur()); else check(cur(), { ok: true, paid: true }); };
       if (S.ps || !S.psP) go(); else S.psP.then(go, go);
     });
     return true;
@@ -1390,7 +1401,8 @@
     S.intent = ''; ssset('am_hz_intent', null);
     if (!cur().replace(/\s+/g, '')) return false;
     if (act === 'hum') { setStep(3); S.okHum = true; try { hum(); } finally { S.okHum = false; } return true; }   // 토큰이 적힌 단추를 이미 눌렀으므로 다시 묻지 않음
-    if (act === 'check') { check(S.res ? S.res.src : cur(), { ok: true, paid: true }); return true; }   // '전체 검사 결과 보기'를 누르고 충전하러 갔던 경우만 전체 검사
+    if (act === 'check') { check(S.res ? S.res.src : cur(), { ok: true, paid: true }); return true; }
+    if (act === 'both') { bothResume(S.res ? S.res.src : cur()); return true; }   // 2026.12.04 한 번에 단추를 누르고 충전하러 갔던 경우   // '전체 검사 결과 보기'를 누르고 충전하러 갔던 경우만 전체 검사
     if (S.res && !S.res.full && !S.fx) { renderRes(); return true; }   // 13.30 코드만 넣었으면 무료 결과는 그대로(토큰이 빠지지 않음), 단추만 토큰 코드 화면으로
     return false;
   }
@@ -1635,7 +1647,7 @@
      어느 단계든 실패하면 거기서 멈추고 예전처럼 안내. 결과서 PDF 를 못 받으면 인쇄 창 대신 진행 창 줄 · 알림만(결과 화면 단추로 다시 받기) */
   function bothCost(t) { var P = chunk(t).parts; return { h: humCost(P), c: chkCost(P.filter(function (p) { return p; })) }; }
   function bothBtns(t) {
-    var k = bothCost(t), cr = isCr();
+    var k = bothCost(t), cr = !S.pass || isCr();   // 2026.12.04 코드가 없을 때도 드는 토큰을 보임(위 줄 · 상세 결과서 단추와 같게)
     return '<button class="btn btn-p btn-l hzc-go" type="button" data-act="humboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 상세 결과서 PDF 제공</small></span>' + (cr ? '<span class="tk">' + tk(k.h + k.c) + '토큰</span>' : '') + '</button>' +
       '<button class="btn btn-g hzc-one" type="button" data-act="humall">' + ico('pen') + '<span>AI 작성률만 낮추기' + (cr ? ' · ' + tk(k.h) + '토큰' : '') + '</span></button>';
   }
@@ -1645,6 +1657,20 @@
     if (left >= sum) return '선택한 서비스의 토큰만 차감됩니다.';
     if (left >= k.h) return '남은 ' + tkw(left) + '으로는 AI 작성률만 낮출 수 있어요. 한 번에 받으려면 ' + tkw(sum - left) + '이 더 필요해요.';
     return price;
+  }
+  function bothStart() {   // 2026.12.04 토큰 코드가 없으면(무료 검사 뒤) 충전 창: 이 글의 휴머나이징 + 상세 결과서 토큰. 결제 · 코드가 들어오면 이어서
+    if (S.pass) { both(); return; }
+    var t = S.fullT || srcText();
+    if (!need(t) || S.busy) return;
+    var k = bothCost(t);
+    S.intent = 'both'; ssset('am_hz_intent', { act: 'both', at: Date.now() }); jobSave('both', t);
+    openBuy(packFor(k.h + k.c).id, null, { need: k.h + k.c, len: t.length, what: 'AI 작성률 낮추기 + 상세 결과서' });
+  }
+  function bothResume(t) {   // 결제하고 돌아오거나 코드를 넣은 뒤(검사 결과가 없을 수 있음): 상세 검사(토큰) → 바로 휴머나이징
+    if (S.res && !S.res.full && S.pass) { both(); return; }
+    setStep(2); S.both = 1; S.bothPdf = ''; S.wantPdf = true; S.fullT = null;
+    check(t, { ok: true, paid: true });
+    if (!S.busy) { S.both = 0; S.wantPdf = false; }
   }
   function both() {
     if (S.busy || !S.pass || !S.res) return;
@@ -1764,6 +1790,21 @@
       '.hz12-sum .hz37-br{flex:0 0 100%;height:0}' +
       '.hz12-sum .hz37-br ~ .hz37-hum,.hz12-sum .hz37-br ~ .hz37-cert{margin-top:10px}' +
       '.hz12-sum .hz37-gap{flex:1 1 0;min-width:0}' +
+      // 2026.12.04 대표 '버튼 좀 가시성좋게': 위 줄 세 단추. 한 번에(파란 큰 단추, 두 줄 글 · 토큰) · 만 낮추기 · 상세 결과서만(옅은 파랑 바탕 · 파란 테두리 · 굵은 글)
+      '.hz12-sum .hz37-tri{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}' +
+      '.hz12-sum .hz37-tri .k-btn{height:auto;min-height:60px;border-radius:14px;white-space:normal;word-break:keep-all;line-height:1.3;letter-spacing:-.01em}' +
+      '.hz12-sum .hz37-both{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t k" "i s k";column-gap:12px;row-gap:2px;align-items:center;justify-content:stretch;text-align:left;padding:10px 14px 10px 16px;box-shadow:0 12px 26px -14px rgba(21,94,239,.75)}' +
+      '.hz12-sum .hz37-both>.ico{grid-area:i;width:22px;height:22px}' +
+      '.hz12-sum .hz37-both .tx{display:contents}' +
+      '.hz12-sum .hz37-both .tx b{grid-area:t;font-size:16.5px;font-weight:800;line-height:1.25}' +
+      '.hz12-sum .hz37-both .tx small{grid-area:s;font-size:12.5px;font-weight:500;line-height:1.3;opacity:.9}' +
+      '.hz12-sum .hz37-both .tk{grid-area:k;font-size:14px;font-weight:800;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.2);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+      '.hz12-sum .hz37-one,.hz12-sum .hz37-rep{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;font-size:15px;font-weight:700;color:#1d4ed8;background:#eef4ff;border:1.5px solid #9db8f5;box-shadow:none;text-align:center}' +
+      '.hz12-sum .hz37-one:hover,.hz12-sum .hz37-rep:hover{background:#e0eaff;border-color:#2563eb;color:#1e40af}' +
+      '.hz12-sum .hz37-one .ico,.hz12-sum .hz37-rep .ico{width:18px;height:18px;flex:none}' +
+      '.hz12-sum .hz37-tri .tkn{font-size:inherit;font-weight:inherit;white-space:nowrap}.hz12-sum .hz37-tri .tkn i{font-style:normal}' +
+      '@media (max-width:900px){.hz12-sum .hz37-tri{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hz12-sum .hz37-both{grid-column:1 / -1}}' +
+      '@media (max-width:520px){.hz12-sum .hz37-tri{gap:8px;margin-top:10px}.hz12-sum .hz37-both{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t k" "s k";min-height:62px;padding:11px 12px 11px 14px}.hz12-sum .hz37-both>.ico{display:none}.hz12-sum .hz37-both .tx b{font-size:15.5px}.hz12-sum .hz37-both .tx small{font-size:12px}.hz12-sum .hz37-one,.hz12-sum .hz37-rep{min-height:54px;padding:8px 8px;font-size:14px;gap:6px}.hz12-sum .hz37-one .ico,.hz12-sum .hz37-rep .ico{width:16px;height:16px}.hz12-sum .hz37-one .tx,.hz12-sum .hz37-rep .tx{display:flex;flex-direction:column;align-items:center;line-height:1.25}.hz12-sum .hz37-tri .tkn{font-size:13px;opacity:.85}.hz12-sum .hz37-tri .tkn i{display:none}}' +
       '.hz12-sum .hz37-cert{flex:none;height:44px;padding:0 18px;gap:7px;font-size:14.5px;font-weight:600;border-radius:12px;box-shadow:none}' +
       '.hz12-sum .hz37-cert .ico{width:17px;height:17px}' +
       '@media (max-width:520px){.hz12-sum .hz37-gap{display:none}.hz12-sum .hz37-cert{flex:1 1 100%;justify-content:center;height:44px}}' +
@@ -1963,7 +2004,7 @@
         (best ? '<i class="tg">' + esc(p.badge || '추천 요금제') + '</i>' : p.top ? '<i class="tg top">' + esc(p.badge || '최대 할인 혜택') + '</i>' : '') +
         '<b class="nm">' + esc(p.name) + '</b><b class="tk">' + tk(p.cr) + '<small>토큰</small>' + (p.bonus ? '<i class="bn">+' + tk(p.bonus) + '</i>' : '') + '</b>' +
         (p.list && SHOW_LIST ? '<i class="hz-lp"><s>정가 ' + n2(p.list) + '원</s><b>50%</b></i>' : '') + (p.price ? '<b class="pr">' + n2(p.price) + '원' + (p.save && STRIKE ? (function () { var pl = PRODS.filter(function (x) { return x.id === 'pl'; })[0]; return pl ? ' <s title="정가" style="font-size:.8em;font-weight:600;color:#8A94A6;text-decoration-thickness:1.5px;font-variant-numeric:tabular-nums">' + n2(({ pr: 60000, mx: 120000 })[p.id] || Math.round(p.cr * pl.price / pl.cr)) + '원</s>' : ''; })() : '') + (p.per ? '<small>토큰당 ' + esc(p.per) + '</small>' : '') + '</b>' : '') +   // 11.22 대표: 프로 · 맥스는 요금 칸처럼 줄 그은 금액 · 11.23 22:23 대표: 정가 60,000원 · 120,000원
-        (p.save ? '<i class="hz17-sv">플러스 대비 이용 단가 ' + p.save + '% 절감</i>' : '') +
+        (p.save ? '<i class="hz17-sv">플러스 대비 이용 단가 ' + (p.saveTx || p.save + '%') + ' 절감</i>' : '') +
         (sm ? '<small class="ds">' + esc(sm) + '</small>' : '') + '</span></label>';
     }).join('') + '<p class="hz20-pg">한 번의 변환으로 부족하다면 다시 변환해 보세요. 여러 문서의 AI 작성률을 낮추거나 추가 변환을 원하시는 분께는 프로와 맥스 요금제를 추천합니다.</p>';   // 2026.11.25 대표 'AIMarker 처럼'(AIMarker 13.40 문구). 예전: 반복할수록 AI 작성률을 극한까지 낮출 수 있습니다.   // 13.34 카피휴먼 21:24 문구
   }
