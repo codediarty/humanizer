@@ -279,14 +279,14 @@
   function sumTriHtml(t) {
     var M = S.res, show = !S.pass || isCr(), kb = bothCost(S.fullT || srcText()), h = humCost(chunk(t).parts), cc = chkCost(chunk(M.src || '').parts.filter(function (x) { return x; }));
     return '<div class="hz37-tri" role="group" aria-label="AI 작성률 낮추기 · 상세 결과서">' +
-      '<button type="button" class="k-btn k-btn-p hz37-both" data-act="sumboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 상세 결과서 PDF 제공</small></span>' + (show ? '<span class="tk">' + tk(kb.h + kb.c) + '토큰</span>' : '') + '</button>' +
+      '<button type="button" class="k-btn k-btn-p hz37-both" data-act="sumboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 그 상세 결과서 PDF' + (show ? ' · ' + esc(bothNote(kb)) : '') + '</small></span>' + (show ? '<span class="tk">' + tk(kb.h + kb.c) + '토큰</span>' : '') + '</button>' +
       '<button type="button" class="k-btn k-btn-l hz37-one" data-act="sumhum">' + ico('pen') + '<span class="tx">AI 작성률만 낮추기' + (show ? '<small class="tkn"><i> · </i>' + tk(h) + '토큰</small>' : '') + '</span></button>' +
-      '<button type="button" class="k-btn k-btn-l hz37-rep" data-act="sumcert">' + ico('file') + '<span class="tx">상세 결과서만 받기' + (show && cc ? '<small class="tkn"><i> · </i>' + tk(cc) + '토큰</small>' : '') + '</span></button></div>';
+      '<button type="button" class="k-btn k-btn-l hz37-rep" data-act="sumcert">' + ico('file') + '<span class="tx">상세 결과서만 받기' + (show ? '<small class="tkn"><i> · </i>' + tkF(cc) + '</small>' : '') + '</span></button></div>';
   }
   function sumCert() {   // 2026.12.03 10:07 대표 '저기 우측에도 상세 검사 결과서 PDF 다운로드가 있어야지': 받은 상세 결과면 바로 PDF, 아니면 상세 검사(토큰) 뒤 PDF 저절로
     var M = S.res; if (!M || !M.band || M.band.key === 'short') return '';
     var full = !!(M.full && S.pass), c = full ? 0 : chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })), show = !S.pass || isCr();
-    return '<span class="hz37-gap" aria-hidden="true"></span><button type="button" class="k-btn k-btn-l k-btn-s hz37-cert" data-act="sumcert" title="AI 작성률 상세 결과서(PDF)를 내려받습니다">' + ico('file') + '<span>' + (full ? '상세 결과서 다운로드' : '상세 결과서 받기' + (show && c ? ' · ' + tk(c) + '토큰' : '')) + '</span></button>';
+    return '<span class="hz37-gap" aria-hidden="true"></span><button type="button" class="k-btn k-btn-l k-btn-s hz37-cert" data-act="sumcert" title="AI 작성률 상세 결과서(PDF)를 내려받습니다">' + ico('file') + '<span>' + (full ? '상세 결과서 다운로드' : '상세 결과서 받기' + (show ? ' · ' + tkF(c) : '')) + '</span></button>';
   }
   function collapse(on, noHum) {   // 결과가 나오면 넣은 글은 한 줄로 접어 결과가 먼저 보이게. 13.37 noHum: 처리 중 · 다듬은 결과에서는 'AI 작성률 낮추기'를 빼고 '뒤로'만
     if (!sumEl || !inEl) return;
@@ -702,7 +702,7 @@
     var el = stageEl; if (!el) return; stageEl = null;
     var ok = !S.stageErr && el.classList.contains('full'), f = stageFocus; S.stageErr = false; stageFocus = null;
     if (ok) { el.classList.add('done'); var h = $('#hz42T', el), b = $('.hz42-pct b', el); if (h) h.textContent = '완료되었습니다'; if (b) b.textContent = '100'; stat('완료되었습니다'); }
-    if (S.both === 2 && !el.classList.contains('hz38-hum')) { if (ok) { var h3 = $('#hz42T', el); if (h3) h3.textContent = '상세 결과서 완료 · 이어서 AI 작성률 낮추기'; stageCover = el; setTimeout(bothGo, RM ? 120 : 480); return; } S.both = 0; }   // 2026.12.03 한 번에: 상세 결과서 창을 덮개로 남기고 바로 휴머나이징
+    if (S.both === 1 && el.classList.contains('hz38-hum')) { if (ok && S.fx && S.fx.after) { var h3 = $('#hz42T', el); if (h3) h3.textContent = 'AI 작성률 낮추기 완료 · 이어서 상세 결과서'; stageCover = el; setTimeout(bothGo, 1200); return; } S.both = 0; }   // 2026.12.04 14시 대표: 낮추기 창을 덮개로 남기고 개선 문서(0.6초 뒤 저절로)를 받은 뒤 상세 결과서   // 2026.12.03 한 번에: 상세 결과서 창을 덮개로 남기고 바로 휴머나이징
     setTimeout(function () {
       el.classList.remove('in'); el.classList.add('out');
       setTimeout(function () {
@@ -795,7 +795,7 @@
     }).then(function (M) {
       if (JC) JC.ok = true;
       M.src = t; M.C = C; if (opt.fix) M.fix = 1; if (!M.full) freeShow(M);
-      S.res = M; S.edits = {}; S.sel = -1; S.side = 'ai'; S.fx = null; S.fxLast = null; box.classList.remove('stale'); renderRes(); histPush('res'); if (S.both === 1) { if (M.full) { S.both = 2; S.bothPdf = 'run'; } else S.both = 0; } if (M.full && S.wantPdf) { S.wantPdf = false; setTimeout(function () { try { pdfGet(true); } catch (e) { /* 저장 단추로 */ } }, 600); } collapse(true); setStep(2); outShown(); toOut(); return M;
+      S.res = M; S.edits = {}; S.sel = -1; S.side = 'ai'; S.fx = null; S.fxLast = null; box.classList.remove('stale'); renderRes(); histPush('res'); if (S.both === 2) { if (M.full) { S.bothPdf = 'run'; bothMark(); bothDone(); } else S.both = 0; } if (M.full && S.wantPdf) { S.wantPdf = false; setTimeout(function () { try { pdfGet(true); } catch (e) { /* 저장 단추로 */ } }, 600); } collapse(true); setStep(2); outShown(); toOut(); return M;
     }).catch(function (e) { S.both = 0; if (JC) JC.fail = true; S.contN = C.parts.filter(function (p) { return !!(full ? S.cache : S.fcache)['c|' + p]; }).length; if (e && e.code === 'FREE_DAY' && !full && S.pass) freeDayPaid(t); else fail(e, function (free) { check(t, { free: free }); }, function () { check(t, opt); }); return null; })
       .then(function (M) { setBusy(false); return M; });
   }
@@ -1549,7 +1549,7 @@
     if (F && F.text && window.AMTextIn) { var k = outKind(F.src), lb = OUT_LBL[k] || OUT_LBL.docx; b += '<button class="btn btn-p btn-s hz9-dl" type="button" data-act="getfile" data-kind="' + k + '" title="' + esc(lb) + '" aria-label="AI 작성률 낮춘 파일 다운로드(' + esc(lb) + ')">' + ico('download') + '<span>AI 작성률 낮춘 파일 다운로드</span></button>'; }
     if (F && F.text && F.after && !(F.after.band && F.after.band.key === 'short')) {   // 2026.12.02 23:1x 대표 '상세 결과서도 여기서 다운로드': 휴머나이징 때 받은 바꾼 글 상세 판정으로 결과확인서 PDF(토큰 더 안 빠짐). 상세 판정이 없으면 상세 검사(토큰) 뒤 PDF
       var cc = chkCost(chunk(F.text).parts.filter(function (p) { return p; }), true);   // 2026.12.03 12:41 대표 '휴머나이징 했는데 상세 결과서 다운로드는 다시 토큰을 써서 돌려서 다운로드 받게': 개선한 글을 토큰으로 새로 상세 검사한 뒤 PDF
-      b += '<button class="btn btn-g btn-s hz9-cert" type="button" data-act="fxcert" title="개선한 글을 상세 검사(토큰)한 뒤 AI 작성률 상세 결과서(PDF)를 내려받습니다" aria-label="개선한 글 상세 결과서 받기(토큰으로 상세 검사한 뒤 PDF)">' + ico('file') + '<span>상세 결과서 받기' + (cc && (!S.pass || isCr()) ? ' · ' + tk(cc) + '토큰' : '') + '</span></button>';
+      b += '<button class="btn btn-g btn-s hz9-cert" type="button" data-act="fxcert" title="개선한 글을 상세 검사(토큰)한 뒤 AI 작성률 상세 결과서(PDF)를 내려받습니다" aria-label="개선한 글 상세 결과서 받기(토큰으로 상세 검사한 뒤 PDF)">' + ico('file') + '<span>상세 결과서 받기' + ((!S.pass || isCr()) ? ' · ' + tkF(cc) : '') + '</span></button>';
     }
     if (F && F.kind === 'pro' && F.text && S.pass) b += '<button class="btn btn-g btn-s hz9-less" type="button" data-act="more" title="바꾼 글로 한 번 더 휴머나이징합니다"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>AI 작성률 더 낮추기' + (isCr() ? ' · ' + tk(humCost(chunk(F.text).parts)) + '토큰' : '') + '</span></button>';
     return b ? '<div class="hz9-cmp-act">' + b + '</div>' : '';
@@ -1652,10 +1652,12 @@
      아래 '휴머나이징만'. 아래 결과서 줄은 '상세 결과서만 받기'. 누르면 상세 검사(토큰) → 결과서 PDF 저절로 → 이어서 휴머나이징(토큰) → 개선본 저절로.
      토큰이 빠지는 두 일은 차례대로(겹치지 않게), 결과서 PDF 변환(토큰 안 빠짐)은 휴머나이징과 함께 돌아도 됨. 진행 창 위에 두 단계 줄.
      어느 단계든 실패하면 거기서 멈추고 예전처럼 안내. 결과서 PDF 를 못 받으면 인쇄 창 대신 진행 창 줄 · 알림만(결과 화면 단추로 다시 받기) */
-  function bothCost(t) { var P = chunk(t).parts; return { h: humCost(P), c: chkCost(P.filter(function (p) { return p; })) }; }
+  function bothCost(t) { var P = chunk(t).parts; return { h: humCost(P), c: chkCost(P.filter(function (p) { return p; }), true) }; }   // 2026.12.04 14시 대표: 결과서는 낮춘 뒤 개선한 글을 새로 검사(저장한 판정을 쓰지 않음, 600자 이하는 0)
+  function tkF(c) { return c ? tk(c) + '토큰' : (S.pass ? '무료' : '0토큰'); }   // 2026.12.04 14시 대표 '상세결과서 받기는 왜 토큰이 안써있는거지?': 0(600자 이하)이면 비우지 않고 무료(코드가 없으면 0토큰)
+  function bothNote(k) { return '낮추기 ' + tk(k.h) + (k.c ? ' + 결과서 ' + tk(k.c) + '토큰' : '토큰 + 결과서 ' + (S.pass ? '무료' : '0토큰') + '(600자 이하)'); }   // 합계를 이루는 두 값
   function bothBtns(t) {
     var k = bothCost(t), cr = !S.pass || isCr();   // 2026.12.04 코드가 없을 때도 드는 토큰을 보임(위 줄 · 상세 결과서 단추와 같게)
-    return '<button class="btn btn-p btn-l hzc-go" type="button" data-act="humboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 상세 결과서 PDF 제공</small></span>' + (cr ? '<span class="tk">' + tk(k.h + k.c) + '토큰</span>' : '') + '</button>' +
+    return '<button class="btn btn-p btn-l hzc-go" type="button" data-act="humboth">' + ico('files') + '<span class="tx"><b>AI 작성률 낮추기 + 상세 결과서</b><small>개선 문서와 그 상세 결과서 PDF' + (cr ? ' · ' + esc(bothNote(k)) : '') + '</small></span>' + (cr ? '<span class="tk">' + tk(k.h + k.c) + '토큰</span>' : '') + '</button>' +
       '<button class="btn btn-g hzc-one" type="button" data-act="humall">' + ico('pen') + '<span>AI 작성률만 낮추기' + (cr ? ' · ' + tk(k.h) + '토큰' : '') + '</span></button>';
   }
   function bothPrice(t, price) {
@@ -1673,24 +1675,25 @@
     S.intent = 'both'; ssset('am_hz_intent', { act: 'both', at: Date.now() }); jobSave('both', t);
     openBuy(packFor(k.h + k.c).id, null, { need: k.h + k.c, len: t.length, what: 'AI 작성률 낮추기 + 상세 결과서' });
   }
-  function bothResume(t) {   // 결제하고 돌아오거나 코드를 넣은 뒤(검사 결과가 없을 수 있음): 상세 검사(토큰) → 바로 휴머나이징
-    if (S.res && !S.res.full && S.pass) { both(); return; }
-    setStep(2); S.both = 1; S.bothPdf = ''; S.wantPdf = true; S.fullT = null;
-    check(t, { ok: true, paid: true });
-    if (!S.busy) { S.both = 0; S.wantPdf = false; }
+  function bothResume(t) {   // 결제하고 돌아오거나 코드를 넣은 뒤: 2026.12.04 14시 대표 순서 바꿈(낮추기 → 개선한 글 상세 결과서)
+    if (S.busy || !S.pass) return;
+    if (t && cur() !== TI.canon(t)) { ta.value = t; count(); }
+    both();
   }
-  function both() {
-    if (S.busy || !S.pass || !S.res) return;
-    if (S.res.full) { startHum(); return; }   // 상세 결과를 이미 받았으면 휴머나이징만(결과서는 토큰 없이 다시 받기)
-    var t = S.fullT || srcText(), k = bothCost(t), need = k.h + k.c;
-    if (isCr() && need > crLeft()) { out.innerHTML = lowHtml('AI 작성률 낮추기 + 상세 결과서', t.length, need, '무료 검사 결과로 보기'); S.retry = function () { check(t, { free: true }); }; stat('토큰이 모자랍니다'); return; }
-    S.both = 1; S.bothPdf = ''; S.wantPdf = true; S.fullT = null;
-    fullCheck(t);
-    if (!S.busy) { S.both = 0; S.wantPdf = false; }   // 상세 검사가 시작되지 않았으면(토큰 확인 등) 한 번에 흐름도 멈춤
+  function both() {   // 2026.12.04 14시 대표 '둘 다 했을 때 이용자 편의': ① AI 작성률 낮추기(토큰) → 개선 문서 저절로 ② 개선한 글을 새로 상세 검사(토큰) → 결과서 PDF 저절로.
+    //  예전(12.03)에는 지금 글을 먼저 상세 검사해 낮추기 전 결과서가 나왔음(제출용으로 쓸 수 없음). 단추에 합계를 보였으니 중간에 다시 묻지 않음
+    if (S.busy || !S.pass) return;
+    var t = Object.keys(S.edits).length && S.res ? buildText() : cur(), k = bothCost(t), sum = k.h + k.c;
+    if (isCr() && sum > crLeft()) { out.innerHTML = lowHtml('AI 작성률 낮추기 + 상세 결과서', t.length, sum, '무료 검사 결과로 보기'); S.retry = function () { check(t, { free: true }); }; stat('토큰이 모자랍니다'); return; }
+    S.both = 1; S.bothPdf = ''; S.wantPdf = false; S.fullT = null; S.okHum = true;
+    try { startHum(); } finally { S.okHum = false; }
+    if (!S.busy) S.both = 0;   // 낮추기가 시작되지 않았으면 한 번에 흐름도 멈춤
   }
-  function bothGo() {   // 상세 결과서가 끝나면 바로 휴머나이징(덮개 위에 새 진행 창)
-    if (S.both !== 2) { bothCover(); return; }
-    try { startHum(); } catch (e) { S.both = 0; }
+  function bothGo() {   // 2026.12.04 14시 대표: 낮추기가 끝나고 개선 문서를 받은 뒤 개선한 글을 새로 상세 검사(덮개 위에 새 진행 창) → PDF 저절로
+    var F = S.fx;
+    if (S.both !== 1 || !F || !F.text || !F.after || S.busy) { S.both = 0; bothCover(); return; }
+    S.both = 2; S.bothPdf = 'chk';
+    try { useFix(); S.wantPdf = true; check(F.text, { paid: true, fresh: true, fix: true, ok: true }); } catch (e) { S.both = 0; }
     setTimeout(function () { if (!stageEl) { if (!S.busy) S.both = 0; bothCover(); } }, 400);
   }
   function bothCover() {
@@ -1698,22 +1701,23 @@
     cv.classList.remove('in'); cv.classList.add('out');
     setTimeout(function () { if (cv.parentNode) cv.parentNode.removeChild(cv); if (!stageEl) document.documentElement.classList.remove('hz42-on'); }, RM ? 0 : 320);
   }
-  function bothPdfT() { return S.bothPdf === 'ok' ? 'PDF 저장 완료' : S.bothPdf === 'ready' ? 'PDF 준비 완료' : S.bothPdf === 'fail' ? 'PDF는 끝난 뒤 단추로' : 'PDF 저장 중'; }
+  function bothPdfT() { return S.bothPdf === 'chk' ? '진행 중' : S.bothPdf === 'ok' ? 'PDF 저장 완료' : S.bothPdf === 'ready' ? 'PDF 준비 완료' : S.bothPdf === 'fail' ? 'PDF는 끝난 뒤 단추로' : 'PDF 저장 중'; }
   function bothTrk() {
     if (!S.both) return '';
     var p2 = S.both === 2;
-    return '<ol class="hzc-trk" aria-label="진행 순서"><li class="' + (p2 ? 'ok' : 'on') + '"><i>' + (p2 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : '1') + '</i><span><b>상세 결과서</b><small data-hzc-a>' + (p2 ? bothPdfT() : '진행 중') + '</small></span></li><li class="ln" aria-hidden="true"></li>' +
-      '<li class="' + (p2 ? 'on' : 'wait') + '"><i>2</i><span><b>AI 작성률 낮추기</b><small>' + (p2 ? '진행 중' : '대기') + '</small></span></li></ol>';
+    return '<ol class="hzc-trk" aria-label="진행 순서"><li class="' + (p2 ? 'ok' : 'on') + '"><i>' + (p2 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : '1') + '</i><span><b>AI 작성률 낮추기</b><small>' + (p2 ? '개선 문서 저장' : '진행 중') + '</small></span></li><li class="ln" aria-hidden="true"></li>' +
+      '<li class="' + (p2 ? 'on' : 'wait') + '"><i>2</i><span><b>상세 결과서</b><small data-hzc-a>' + (p2 ? bothPdfT() : '대기') + '</small></span></li></ol>';
   }
   function bothMark() { var el = stageEl || stageCover, a = el ? el.querySelector('[data-hzc-a]') : null; if (a && S.both === 2) a.textContent = bothPdfT(); }
-  function bothDone() {
+  function bothDone() {   // 2026.12.04 14시 대표: 개선한 글 상세 결과서까지 끝났을 때만(낮추기 뒤에는 S.both 1 이라 그냥 지나감). 결과서 PDF 가 정해질 때까지(최대 20초) 기다렸다가 한 줄
     if (S.both !== 2) return;
     S.both = 0;
-    setTimeout(function () {   // 두 번째 파일이 '준비 완료 · 다운로드' 줄로 떴으면(크롬 여러 파일 막기) 그 줄이 안내를 맡음
+    var w0 = Date.now();
+    (function wait() { if (S.bothPdf === 'run' && Date.now() - w0 < 20000) { setTimeout(wait, 500); return; } setTimeout(function () {   // 두 번째 파일이 '준비 완료 · 다운로드' 줄로 떴으면(크롬 여러 파일 막기) 그 줄이 안내를 맡음
       if (document.getElementById('hzDlReady')) return;
       var p = S.bothPdf;
-      toast(p === 'ok' ? '상세 결과서 PDF와 개선 문서, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선 문서를 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선 문서를 내려받았어요. 상세 결과서 PDF는 검사 결과 화면의 결과서 단추로 받아 주세요.' : '개선 문서를 내려받았어요. 다운로드 폴더를 확인해 주세요.');
-    }, 1600);
+      toast(p === 'ok' ? '개선 문서와 그 상세 결과서 PDF, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선 문서를 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선 문서를 내려받았어요. 상세 결과서 PDF는 결과 화면의 결과서 단추로 받아 주세요.' : '개선 문서를 내려받았어요. 다운로드 폴더를 확인해 주세요.');
+    }, 600); })();
   }
   (function () {
     if (document.getElementById('hzc-css')) return;
@@ -1834,7 +1838,7 @@
     if (M.full || M.band.key === 'short') return '';
     var c = chkCost(chunk(M.src || '').parts.filter(function (p) { return p; })), n = nAi(M), show = !S.pass || isCr();
     return '<section class="hz-det" aria-labelledby="hzDetT"><div class="t"><h3 id="hzDetT">AI 작성률 상세 결과서</h3><p>' + (n ? 'AI 검출 문장 ' + n2(n) + '개 상세 분석' : '문장별 AI 점수와 검출 위치까지 세부 분석 결과를 확인하세요.') + '</p></div>' +
-      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 결과서' + (S.pass ? '만' : '') + ' 받기' + (show && c ? ' · ' + tk(c) + '토큰' : '') + '</span>' + ico('arrow') + '</button></section>';
+      '<button class="btn btn-g btn-l hz-det-go" type="button" data-act="fullcheck" data-pdf><span>상세 결과서' + (S.pass ? '만' : '') + ' 받기' + (show ? ' · ' + tkF(c) : '') + '</span>' + ico('arrow') + '</button></section>';
   }
   function autoFile() {   // 휴머나이징(토큰)이 끝나면 개선본 파일을 저절로 내려받음
     var F = S.fx; if (!F || !F.text || !window.AMTextIn || F.dl) return; F.dl = 1;
