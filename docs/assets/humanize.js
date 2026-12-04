@@ -177,8 +177,12 @@
     J = S.jobs[kind] = { key: jobKey(kind, t, v), id: kind + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), done: {}, tn: '', cont: false, fail: false, ok: false };
     return J;
   }
+  function enAll(s) { s = String(s || ''); var la = (s.match(/[A-Za-z]/g) || []).length, hg = (s.match(/[\uAC00-\uD7A3\u3131-\u318E]/g) || []).length; return la >= 80 && hg <= Math.max(5, la * 0.01); }   // 2026.12.04 영어 1.0: 글 전체가 영어인지(영문 80자 이상 · 한글이 거의 없음)
+  var EN_M = { v: null, r: false };
+  function enDoc(x) { var v = ta ? ta.value : ''; if (!String(v).trim()) return enAll(x); if (v !== EN_M.v) { EN_M.v = v; EN_M.r = enAll(v); } return EN_M.r; }   // 글 칸의 글 전체로 판단(같은 글은 한 번만 셈)
   function call(action, data, ms, rid) {
     var d = Object.assign({ cid: cid() }, data || {}), t = ms || 60000;
+    if ((action === 'am.style' || action === 'am.humanize') && d.en == null && enDoc(d.text)) d.en = 1;   // 2026.12.04 영어 1.0: 글 전체가 영어인 문서만 en:1(서버 영어 판정 · 영어 휴머나이저). 한국어 · 섞인 글은 보내지 않아 그대로
     var p = HX[action] && (!d.pass || (rid && S.info && S.info.rid)) ? hedge(action, d, t, d.pass ? rid : '') : RETRY[action] && !d.pass && AM.callRetry ? AM.callRetry(action, d, t, action === 'am.passinfo' ? null : slowNote) : AM.call(action, d, t);
     return p.then(function (r) { if (!r || !r.ok) throw r || { message: '응답이 없습니다. 잠시 뒤 다시 시도해 주세요.' }; if (r.pass && !(S.busy && d.pass && S.ps && r.pass.credit && S.ps.credit && typeof r.pass.cr === 'number' && typeof S.ps.cr === 'number' && r.pass.cr > S.ps.cr)) { S.ps = r.pass; renderPass(); } return r; });   // 13.30 동시에 보낸 조각의 답은 순서가 섞여 오므로 작업 중에는 남은 토큰이 더 적은 답만
   }
