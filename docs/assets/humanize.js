@@ -1398,7 +1398,7 @@
     setTimeout(function () {   // 그 창이 하던 일을 잡지 않았으면(메일이 아니라 다른 창에서 코드만 넣은 경우) 이 창에서 이어서
       var c = lget(JOB_RUN), j = jobGet();
       if (j && !(c && c.id === j.id) && document.visibilityState !== 'hidden') { resumeJob(); return; }
-      if (c && c.tab !== TAB && S.job && c.id === S.job.id) { dlgClose(buyDlg); out.innerHTML = '<div class="hz8-paid">' + ico('check') + '<div><b>토큰 코드가 들어왔습니다</b><span>메일 단추로 연 창에서 하던 일을 이어서 하고 있어요. 이 창에서도 같은 코드로 바로 씁니다.</span></div></div>'; S.job = null; }
+      if (c && c.tab !== TAB && S.job && c.id === S.job.id) { dlgClose(buyDlg); out.innerHTML = '<div class="hz8-paid">' + ico('check') + '<div><b>토큰 코드가 들어왔습니다</b><span>새로 열린 창에서 하던 일을 이어서 하고 있어요. 이 창에서도 같은 코드로 바로 씁니다.</span></div></div>'; S.job = null; }
     }, 1200);
   });
   function resume() {   // 코드를 넣거나 결제하고 왔을 때: 하려던 일을 이어서
@@ -2113,6 +2113,14 @@
       return Promise.resolve(pm.requestPayment(Object.assign({ method: 'CARD', amount: { currency: 'KRW', value: p.amount }, card: { useEscrow: false, flowMode: 'DEFAULT', useCardPoint: false, useAppCardOnly: false } }, req)));
     }).catch(function (e) { if (btn) btn.disabled = false; say(msg, payErr(e)); });
   }
+  function tkHash() {   // 2026.12.05 대표 11:20: 하던 일(맡겨 둔 글)이 있을 때만, 결제 페이지 '이어서 낮출 문서' 칸에 보일 이름 · 글자 수 · 종류 · 검사한 AI 작성률(글은 보내지 않음. 공통 코드가 그 탭에만 두고 주소에서 바로 지움)
+    try {
+      var t = cur(); if (!S.job || !t.replace(/\s+/g, '')) return '';
+      var s = S.src && srcLike(t) ? S.src : null, m = s ? /\.([a-z0-9]{2,5})$/i.exec(String(s.name || '')) : null, ext = m ? m[1].toLowerCase() : (s ? String(s.kind || '').toLowerCase() : '');
+      var o = { v: 1, b: '한국휴머나이저', n: s ? String(s.name || '').slice(0, 80) : '', c: t.length, k: ext, f: s ? 1 : 0, p: s ? 0 : 1, r: S.res && typeof S.res.rate === 'number' ? S.res.rate : -1, u: location.origin + '/' };
+      return '#tkdoc=' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
   function payErr(e) { var c = e && e.code; if (c === 'USER_CANCEL' || c === 'PAY_PROCESS_CANCELED') return '결제를 취소했습니다. 결제는 되지 않았습니다.'; return (e && e.message) || '결제 창을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
   document.addEventListener('submit', function (e) {
     var f = e.target;
@@ -2122,6 +2130,7 @@
       mail = String(mail || '').trim();
       var shop = !payReady() && shopLink(pid), pk = prod(pid);
       if (shop) shop = utmLink(shop, pid);   // 13.45 아임웹 유입 통계에서 어느 사이트 · 어느 창에서 왔는지 보이게(결제 · 상품은 그대로)
+      if (shop && shop.indexOf('#') < 0) shop += tkHash();   // 2026.12.05 결제 페이지 '이어서 낮출 문서' 칸(글은 보내지 않음)
       if (shop && pk) {   // 13.6 결제 페이지가 있으면 KAIEC 처럼 바로: 묻는 것 없이 새 창으로 성균관컨설팅 결제 페이지(이름 · 이메일 · 동의는 그곳 주문서에서). 사이트 쪽 주문 기록은 남기지 않음(결제 내역이 기준)
         btn.disabled = true;
         var win = true; try { window.open(shop, '_blank', 'noopener'); } catch (eW) { win = false; }
