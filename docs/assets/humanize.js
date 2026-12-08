@@ -2348,6 +2348,6 @@
   })();
 
   /* AMKeep(2026.12.08 밤): 휴대폰에서 창이 새로 불려 결과가 사라졌을 때 지난 휴머나이징 결과(이 브라우저에만 3일)를 글 칸 위 한 줄로 다시 보여 줌 */
-  try { if (window.AMKeep && !Q.pay) setTimeout(function () { if (String(ta.value || '').trim() || S.busy || S.fx) return; AMKeep.offer(ta, function (fx, src) { if (S.busy || !fx || !fx.text) return false; S.fx = fx; if (src) S.src = src; renderFix(); toOut(); return true; }); }, 500); } catch (eK) { /* 그대로 */ }
+  try { if (window.AMKeep && !Q.pay) setTimeout(function () { if (String(ta.value || '').trim() || S.busy || S.fx) return; AMKeep.offer(ta, function (fx, src) { if (S.busy || !fx || !fx.text) return false; S.fx = fx; if (src) S.src = src; if (!String(ta.value || '').trim() && fx.src) { ta.value = fx.src; try { count(); } catch (eC) { /* 그대로 */ } } renderFix(); toOut(); return true; }); }, 500); } catch (eK) { /* 그대로 */ }
   count();
 })();
