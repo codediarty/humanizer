@@ -1,3 +1,100 @@
+/* AMKeep 1.0(2026.12.08 밤, 대표 '모바일로 휴머나이징 돌렸는데 결과물이 보이지 않고 텍스트 입력 화면으로 돌아가 있다 · 파일도 자동으로 다운로드 안 됐다')
+ * 휴대폰은 다른 앱으로 옮기거나 화면이 꺼지면 브라우저가 이 창을 멈추거나 새로 불러와, 휴머나이징 결과가 사라지고 글 입력 화면으로 돌아갈 수 있음.
+ *  ① 처리하는 동안 화면이 저절로 꺼지지 않게(화면 켜 두기, 되는 브라우저만) + 휴대폰에서는 '이 화면에 머물러 달라'는 한 줄
+ *  ② 끝난 휴머나이징 결과(원문 · 바꾼 글 · 판정)와 올린 파일을 이 브라우저(IndexedDB)에만 3일 보관. 서버로 보내지 않음
+ *  ③ 다시 들어오면 글 칸 위에 '지난 결과가 남아 있어요' 한 줄 → 결과 보기(같은 결과 화면 · 파일 받기 단추) · 지우기
+ */
+(function () {
+  if (window.AMKeep) return;
+  var DBN = 'am_keep', TTL = 3 * 864e5, K = window.AMKeep = { v: '1.0' };
+  function db(mode, fn) {
+    return new Promise(function (ok) {
+      try {
+        var rq = indexedDB.open(DBN, 1);
+        rq.onupgradeneeded = function () { try { rq.result.createObjectStore('k'); } catch (e0) { /* 그대로 */ } };
+        rq.onerror = function () { ok(null); };
+        rq.onsuccess = function () {
+          try {
+            var d = rq.result, tx = d.transaction('k', mode), r = fn(tx.objectStore('k'));
+            tx.oncomplete = function () { d.close(); ok(r && 'result' in r ? r.result : true); };
+            tx.onerror = tx.onabort = function () { try { d.close(); } catch (e1) { /* 그대로 */ } ok(null); };
+          } catch (e2) { ok(null); }
+        };
+      } catch (e) { ok(null); }
+    });
+  }
+  var lock = null, want = false, note = null, touch = false;
+  try { touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { touch = false; }
+  function grab() {
+    try {
+      if (!want || lock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(function (l) {
+        if (!want) { try { l.release(); } catch (e0) { /* 그대로 */ } return; }
+        lock = l; try { l.addEventListener('release', function () { lock = null; }); } catch (e1) { /* 그대로 */ }
+      }, function () { /* 안 되는 브라우저 */ });
+    } catch (e) { /* 그대로 */ }
+  }
+  function noteShow(on) {
+    try {
+      if (!touch) return;
+      if (on && !note && document.body) {
+        note = document.createElement('div'); note.className = 'amk-note'; note.setAttribute('role', 'status');
+        note.textContent = '처리하는 동안 이 화면을 켜 둔 채 머물러 주세요. 다른 앱으로 옮기면 멈출 수 있어요.';
+        note.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;background:#111827;color:#fff;font-size:13px;line-height:1.5;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center;pointer-events:none';
+        document.body.appendChild(note);
+      } else if (!on && note) { if (note.parentNode) note.parentNode.removeChild(note); note = null; }
+    } catch (e) { /* 그대로 */ }
+  }
+  K.busy = function (on) {
+    want = !!on;
+    if (want) grab(); else if (lock) { try { lock.release(); } catch (e) { /* 그대로 */ } lock = null; }
+    noteShow(want);
+  };
+  document.addEventListener('visibilitychange', function () { if (want && document.visibilityState === 'visible') grab(); });
+  K.save = function (fx, src) {
+    try {
+      if (!fx || !fx.text || !window.indexedDB) return;
+      var f = JSON.parse(JSON.stringify(fx)); delete f.dl;
+      var s = null, file = null;
+      if (src) { s = {}; for (var k in src) { var v = src[k]; if (k === 'file') { file = v || null; continue; } if (v == null || (typeof v !== 'object' && typeof v !== 'function')) s[k] = v; } }
+      var rec = { v: 1, at: Date.now(), host: location.hostname, fx: f, src: s, file: file };
+      db('readwrite', function (st) { return st.put(rec, 'last'); }).then(function (r) { if (r === null && file) { rec.file = null; db('readwrite', function (st) { return st.put(rec, 'last'); }); } });
+    } catch (e) { /* 저장 없이 */ }
+  };
+  K.clear = function () { return db('readwrite', function (st) { return st.delete('last'); }); };
+  K.last = function () {
+    if (!window.indexedDB) return Promise.resolve(null);
+    return db('readonly', function (st) { return st.get('last'); }).then(function (r) {
+      if (!r || !r.fx || !r.at || r.host !== location.hostname) return null;
+      if (Date.now() - r.at > TTL) { K.clear(); return null; }
+      return r;
+    }, function () { return null; });
+  };
+  function when(t) { var d = new Date(t), p = function (n) { return ('0' + n).slice(-2); }; return (d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  K.offer = function (anchor, restore) {
+    if (!anchor || !anchor.parentNode || typeof restore !== 'function') return;
+    K.last().then(function (r) {
+      if (!r || document.getElementById('amkLast')) return;
+      var fx = r.fx || {}, a = fx.after && typeof fx.after.rate === 'number' ? fx.after.rate : null, b = typeof fx.beforeRate === 'number' ? fx.beforeRate : null;
+      var bits = [when(r.at)]; if (r.src && r.src.name) bits.push(r.src.name); if (a !== null && b !== null) bits.push('AI 작성률 ' + b + '% → ' + a + '%');
+      var bar = document.createElement('div'); bar.id = 'amkLast'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '지난 휴머나이징 결과');
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:10px 12px;border:1px solid #c7d7fe;background:#eef4ff;border-radius:12px;font-size:13.5px;line-height:1.5;color:#1e293b';
+      bar.innerHTML = '<span style="flex:1 1 220px;min-width:0"><b style="font-weight:700">지난 휴머나이징 결과가 남아 있어요</b><br><span style="color:#475569">' + esc(bits.join(' · ')) + '</span></span>' +
+        '<span style="display:flex;gap:6px;flex:0 0 auto"><button type="button" data-amk="open" style="appearance:none;border:0;background:#1d4ed8;color:#fff;font-weight:700;font-size:13px;padding:8px 12px;border-radius:9px;cursor:pointer">결과 보기</button>' +
+        '<button type="button" data-amk="del" style="appearance:none;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;padding:8px 10px;border-radius:9px;cursor:pointer">지우기</button></span>';
+      bar.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-amk]') : null; if (!t) return;
+        if (t.getAttribute('data-amk') === 'del') { K.clear(); if (bar.parentNode) bar.parentNode.removeChild(bar); return; }
+        var src = r.src ? Object.assign({}, r.src) : null; if (src && r.file) src.file = r.file;
+        var ok = false; try { ok = restore(r.fx, src) !== false; } catch (e2) { ok = false; }
+        if (ok && bar.parentNode) bar.parentNode.removeChild(bar);
+      });
+      anchor.parentNode.insertBefore(bar, anchor);
+    });
+  };
+})();
+
 /* 한국휴머나이저 AI 작성률 검사 · 휴머나이징 12.1 (2026.10.21 오후) → 13.13 (2026.10.31)
    - 13.43(2026.11.25 밤 손님 '결제 후 사용하고 있는데 갑자기 무료 ai 표절률 검사가 안되네요' · 대표 '결제한사람들도 그런 버튼을 어디에 만들어야 부자연스럽지않을까?'):
      13.42 에서 글을 넣으면 저절로 하던 무료 검사를 멈추면서(AUTO_RUN) 토큰 코드가 있는 손님은 무료 검사로 가는 길이 없어졌음.
@@ -668,7 +765,7 @@
   }
 
   /* ---------- 진행 · 오류 ---------- */
-  function setBusy(on) { S.busy = on; btnC.disabled = on; btnP.disabled = on; if (btnF) btnF.disabled = on; if (!on) stageEnd(); }   // 13.42 끝나면 전체 화면 진행 화면을 닫음
+  function setBusy(on) { try { if (window.AMKeep) AMKeep.busy(on); } catch (eK) { /* 그대로 */ } S.busy = on; btnC.disabled = on; btnP.disabled = on; if (btnF) btnF.disabled = on; if (!on) stageEnd(); }   // 13.42 끝나면 전체 화면 진행 화면을 닫음
   /* 13.38(2026.11.24 대표 '좀 너무 간단해서 그래픽이라던지 애니메이션이라던지 좀 더 개선해봐'): 진행 화면에 문서 그림(훑는 빛이 지나가면 AI 패턴 줄이 바뀜) ·
      네 단계 · 조각 점 · 반짝이는 막대. 숫자(i / n)와 막대는 실제로 끝난 조각 수 그대로. 움직임 줄이기 설정이면 멈춘 그림 */
   var P38 = { hum: ['언어 구조 분석', 'AI 패턴 식별', '자연어 최적화', '원문 정합성 검증'], chk: ['문장 단위 분할', '문맥 기반 판독', 'AI 패턴 판정', '판정 결과 산출'], load: ['문장별 분석 결과 확인 완료', 'AI 패턴 검출 데이터 확인 완료', '문장별 AI 작성률 및 판정 결과 불러오는 중'] };   // 2026.12.02 밤 load: 상세 검사 결과(앞 두 줄은 처음부터 완료)
@@ -1277,7 +1374,7 @@
         return merge(rs.map(function (r) { return { aiAfter: r.aiAfter, left: r.left }; }), true, text).then(function (A) {
           var tnote = ''; rs.forEach(function (r) { if (r.toneNote && !tnote) tnote = r.toneNote; });
           A.src = text; S.fx = { kind: 'fix', fallback: S.fallback || false, src: t, text: text, applied: applied, left: left, facts: { total: tot, missing: miss }, beforeRate: before.chars ? Math.round(before.ai / before.chars * 100) : 0, beforeBand: bandBefore(t), after: A, toneNote: tnote };
-          renderFix(); toOut(); autoFile(); bothDone();
+          try { if (window.AMKeep) AMKeep.save(S.fx, S.src); } catch (eK) { /* 그대로 */ } renderFix(); toOut(); autoFile(); bothDone();
         });
       }).catch(function (e) { if (JF) { JF.fail = true; S.contN = Object.keys(JF.done).length; } fail(e, null, fix); }).then(function () { setBusy(false); });
   }
@@ -1311,7 +1408,7 @@
         rs.forEach(function (r) { applied = applied.concat(r.applied || []); if (r.facts) { tot += r.facts.total || 0; (r.facts.missing || []).forEach(function (x) { if (miss.indexOf(x) < 0) miss.push(x); }); } if (r.ai) { bc += r.ai.chars || 0; ba += r.ai.aiChars || 0; } if (r.stats && r.stats.toneMiss) tmiss += r.stats.toneMiss; if (r.toneNote && !tnote) tnote = r.toneNote; });
         return merge(rs.map(function (r) { return { aiAfter: r.aiAfter }; }), true, text).then(function (A) {
           A.src = text; S.fx = { kind: 'pro', src: t, text: text, applied: applied, left: [], facts: { total: tot, missing: miss }, beforeRate: bc ? Math.round(ba / bc * 100) : 0, beforeBand: bandBefore(t), after: A, tone: tn, variant: S.variant, toneMiss: tmiss, toneNote: tnote };
-          renderFix(); toOut(); autoFile(); bothDone();
+          try { if (window.AMKeep) AMKeep.save(S.fx, S.src); } catch (eK) { /* 그대로 */ } renderFix(); toOut(); autoFile(); bothDone();
         });
       }).catch(function (e) { S.both = 0; J.fail = true; S.contN = Object.keys(J.done).length; fail(e, null, function () { pro(true); }); }).then(function () { setBusy(false); });
   }
@@ -2250,5 +2347,7 @@
     setTimeout(function () { if (h.act === 'pro' || h.act === 'fix' || h.act === 'hum') { if (!btnP.disabled) hum(); else infoP.then(function () { hum(); }); } else check(); }, 120);
   })();
 
+  /* AMKeep(2026.12.08 밤): 휴대폰에서 창이 새로 불려 결과가 사라졌을 때 지난 휴머나이징 결과(이 브라우저에만 3일)를 글 칸 위 한 줄로 다시 보여 줌 */
+  try { if (window.AMKeep && !Q.pay) setTimeout(function () { if (String(ta.value || '').trim() || S.busy || S.fx) return; AMKeep.offer(ta, function (fx, src) { if (S.busy || !fx || !fx.text) return false; S.fx = fx; if (src) S.src = src; renderFix(); toOut(); return true; }); }, 500); } catch (eK) { /* 그대로 */ }
   count();
 })();
