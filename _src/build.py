@@ -111,7 +111,7 @@ FT_USE = [("thesis/", "논문 AI 작성률 낮추기"), ("report/", "레포트 A
 def footer(home=False):
     cols = [
         ("서비스", [("/#tool", "무료 AI 작성률 검사"), ("/results/", "실제 측정 결과"), ("/pricing/", "요금 · 토큰 충전"), ("/faq/", "자주 묻는 질문")]),
-        ("많이 찾는 검색", [("/" + u, t) for u, t in FT_SEARCH]),
+        ("많이 찾는 검색", [("/" + u, t) for u, t in FT_SEARCH] + ([] if home else [("/copykiller-ai-plagiarism/", "카피킬러 AI 표절률 낮추는 법")])),   # 12.14 18:58 대표(첫 화면 바닥글에는 검사기 이름 없이 그대로)
         ("용도별", [("/" + u, t) for u, t in FT_USE]),
         ("가이드", [("/guide/", "휴머나이징 가이드")] + [("/guide/%s/" % g["slug"], g["h1"].split("?")[0].split(",")[0]) for g in P.GUIDES[:5]]),
         ("회사 · 정책", [("/about/", "회사 소개"), ("/terms/", "이용약관"), ("/privacy/", "개인정보처리방침"), ("mailto:" + BIZ["mail"], "문의 " + BIZ["mail"])]),

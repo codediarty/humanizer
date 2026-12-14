@@ -642,3 +642,10 @@ for _g in GUIDES:
 # 2026.11.25 대표 '기존 쪽과 겹치지 않으면서 노출될 만한 키워드 … 각각 형제들에게'(kw1125.py). 기존 쪽은 그대로, 뒤에 더함
 import kw1125 as _K  # noqa: E402
 LANDINGS.extend(_K.NEW)
+
+# 2026.12.14 18:58 대표 '한국휴머나이저도 카피킬러 AI 표절률 낮추는 법, 카피킬러 AI 표절률 이거 2개 구글에서 검색되도록'(kw1214.py). 기존 쪽은 그대로, 뒤에 더함
+import kw1214 as _K14  # noqa: E402
+LANDINGS.extend(_K14.NEW)
+for _L in LANDINGS:
+    if _L["path"] == "ai-plagiarism/":
+        _L["related"] = list(_L["related"]) + [(_K14.PATH, "카피킬러 AI 표절률 낮추는 법")]
