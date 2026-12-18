@@ -1552,15 +1552,15 @@
   function renderProFree() {
     var F = S.fx, rest = Math.max(0, F.total - F.shown), allT = cur(), needA = humCost(allT.replace(/\s+/g, '') ? chunk(allT).parts : []);
     var TN = { plain: '한다체', polite: '해요체', formal: '습니다체', keep: '원문 그대로' }[F.tone] || '';
-    var PT = F.part || '첫 문단', TQ = F.taste && F.taste.before != null && F.taste.after != null ? F.taste : null, h2 = !F.changes ? PT + '에서는 바꿀 AI 말버릇을 찾지 못했어요' : PT + '에서 AI 말버릇 ' + n2(F.changes) + '곳을 바꿨어요';
+    var PT = F.part || '첫 문단', TQ = F.taste && F.taste.before != null && F.taste.after != null ? F.taste : null, h2 = !F.changes ? PT + '에서는 바꿀 AI 말버릇을 찾지 못했어요' : PT + '의 AI 말버릇을 사람 말투로 바꿨어요';
     /* 13.3 무료 맛보기: 바뀐 자리도, 바꾼 말도 보여 주지 않음(사용자 10.24: 힌트를 주면 직접 고치고 결제하지 않음). 원문은 그대로, 다듬은 글은 글자 수만 남긴 가림 막대로. 실제 다듬은 글은 화면 어디에도 넣지 않음 */
     var ba = F.changes ? '<div class="hz13-ba"><div class="b"><p class="lb">다듬기 전 · ' + esc(PT) + (TQ ? ' · AI 작성률 <b>' + TQ.before + '%</b>' : '') + '</p><div class="hz7-text">' + esc(F.src) + '</div></div>' +
-      '<div class="a"><p class="lb">다듬은 뒤 · ' + n2(F.changes) + '곳 바뀜' + (TQ ? ' · AI 작성률 <b>' + TQ.after + '%</b>' : '') + '</p><div class="hz7-text rd" aria-hidden="true">' + redact(F.text) + '</div><p class="sr">다듬은 글은 글 전체 휴머나이징에서 열립니다.</p><p class="lk" aria-hidden="true">' + ico('lock') + '<span>글 전체 휴머나이징에서 열립니다</span></p></div></div>' : '';
+      '<div class="a"><p class="lb">다듬은 뒤' + (TQ ? ' · AI 작성률 <b>' + TQ.after + '%</b>' : '') + '</p><div class="hz7-text rd" aria-hidden="true">' + redact(F.text) + '</div><p class="sr">다듬은 글은 글 전체 휴머나이징에서 열립니다.</p><p class="lk" aria-hidden="true">' + ico('lock') + '<span>글 전체 휴머나이징에서 열립니다</span></p></div></div>' : '';
     stat(h2); setStep(3); collapse(true); outShown();
-    out.innerHTML = '<div class="hz7-res hz9"><section class="hz9-ph"><h2>' + esc(h2) + '</h2><ul class="hz9-tagl"><li class="on">휴머나이징 무료 맛보기</li><li>바꾼 곳 <b>' + n2(F.changes) + '</b></li>' + (TQ ? '<li>' + esc(PT) + ' AI 작성률 <b>' + TQ.before + '% → ' + TQ.after + '%</b></li>' : '') + '' + (TN ? '<li>말투 자동 · ' + TN + '</li>' : '') + '<li>생성 AI 없이 한국휴머나이저 인간화 엔진</li></ul></section>' +
-      (F.changes ? ba + '<p class="hz13-fxn">' + ico('check') + '<span>' + n2(F.changes) + '곳을 의미와 문맥은 그대로 둔 채 사람 말투로 바꿨습니다.' + (TQ ? ' 같은 판정 기준으로 다시 재면 ' + esc(PT) + '의 AI 작성률이 ' + TQ.before + '%에서 ' + TQ.after + '%가 됩니다.' : '') + ' 숫자, 고유명사, 인용은 그대로 둡니다. 바꾼 문장과 이유는 글 전체 휴머나이징에서 열립니다.</span></p>' : '<div class="hz9-one"><p class="lb">살펴본 ' + (rest ? PT : '글') + '</p><div class="hz7-text">' + esc(F.src) + '</div></div>') +
+    out.innerHTML = '<div class="hz7-res hz9"><section class="hz9-ph"><h2>' + esc(h2) + '</h2><ul class="hz9-tagl"><li class="on">휴머나이징 무료 맛보기</li><li>원문 최대한 유지</li>' + (TQ ? '<li>' + esc(PT) + ' AI 작성률 <b>' + TQ.before + '% → ' + TQ.after + '%</b></li>' : '') + '' + (TN ? '<li>말투 자동 · ' + TN + '</li>' : '') + '<li>생성 AI 없이 한국휴머나이저 인간화 엔진</li></ul></section>' +
+      (F.changes ? ba + '<p class="hz13-fxn">' + ico('check') + '<span>의미와 문맥은 그대로 둔 채 사람 말투로 바꿨습니다.' + (TQ ? ' 같은 판정 기준으로 다시 재면 ' + esc(PT) + '의 AI 작성률이 ' + TQ.before + '%에서 ' + TQ.after + '%가 됩니다.' : '') + ' 숫자, 고유명사, 인용은 그대로 둡니다. 바꾼 문장과 이유는 글 전체 휴머나이징에서 열립니다.</span></p>' : '<div class="hz9-one"><p class="lb">살펴본 ' + (rest ? PT : '글') + '</p><div class="hz7-text">' + esc(F.src) + '</div></div>') +
       (F.toneNote ? '<p class="hz7-fineprint">' + esc(F.toneNote) + '</p>' : '') +
-      (F.changes ? '<section class="hz9-sec"><div class="hz9-sec-h"><h3>바꾼 곳 ' + n2(F.changes) + '곳</h3><p>숫자, 고유명사, 인용은 그대로 둡니다</p></div>' + catChips(F.samples) + '</section>' : '') +
+      (F.changes ? '<section class="hz9-sec"><div class="hz9-sec-h"><h3>바꾼 표현</h3><p>숫자, 고유명사, 인용은 그대로 둡니다</p></div>' + catChips(F.samples) + '</section>' : '') +
       unlockHtml(rest ? (F.changes ? '나머지 ' + n2(rest) + '자도 이렇게 다듬어 드려요' : '나머지 ' + n2(rest) + '자까지 글 전체를 다듬어 드려요') : '바꾼 이유와 다른 버전까지 보기',
         '글 전체 휴머나이징으로 바꾼 이유와 다른 버전, 다듬기 전후 AI 작성률, 숫자와 인용을 지켰는지 확인, 다듬은 파일 받기까지 열립니다.' + (needA ? ' 이 글(' + n2(allT.length) + '자)은 ' + tkw(needA) + '입니다.' : ''),
         '<button class="btn btn-p" type="button" data-act="humall">' + ico('pen') + '<span>글 전체 휴머나이징 · ' + tk(needA) + '토큰</span></button>') +
@@ -1683,7 +1683,7 @@
     var clean = ops.map(function (o) { return o[0] === '=' ? esc(o[1]) : o[0] === '+' ? (o[1].trim() ? '<mark>' + esc(o[1]) + '</mark>' : esc(o[1])) : ''; }).join('');
     var dv = ops.map(function (o) { return o[0] === '=' ? esc(o[1]) : o[0] === '+' ? '<ins>' + esc(o[1]) + '</ins>' : '<del>' + esc(o[1]) + '</del>'; }).join('');
     var pro = F.kind === 'pro', lbl = '바꾼 글', btnL = '결과 확인', tabs = [['text', lbl], ['diff', '바뀐 곳']];
-    if (F.applied.length) tabs.push(['why', '바꾼 이유 ' + F.applied.length]);
+    if (F.applied.length) tabs.push(['why', '바꾼 이유']);   // 2026.12.18 대표: 바꾼 곳 수는 보이지 않음
     if (!pro && F.left.length) tabs.push(['left', '직접 손볼 곳 ' + F.left.length]);
     var d = A.rate - F.beforeRate, TN = { plain: '한다체', polite: '해요체', formal: '습니다체' }[F.tone] || '', ab = A.band;
     var h2 = d < 0 ? 'AI 작성률 ' + (-d) + '%p 감소' : d > 0 ? 'AI 작성률 ' + d + '%p 증가' : changes ? '개선한 문서를 카피킬러에서 확인해 보세요' : '바꿀 곳이 거의 없었습니다';   // 2026.12.03 대표 표 · 2026.12.18 대표: '변화 없음' 대신 카피킬러에서 확인해 보라는 말(바꾼 곳 수 · 안전 구간은 말하지 않음)
@@ -1692,7 +1692,7 @@
     var sub = !d && changes ? '검사기마다 AI 문장을 판단하는 기준이 달라, 결과가 다르게 나올 수 있어요.' : !ab || ab.key === 'short' ? '' : (seg ? seg + ' · ' : '') + (ab.key === 'safe' ? 'AI 작성률 ' + J.RISK_RATE + '% 미만' : '추가 개선 가능');   // 2026.12.18 숫자가 그대로면 이 한 줄만
     var tip = ab && ab.key === 'unfit' ? (pro ? '아직 AI 패턴이 남아 있습니다. ' + (S.pass ? '“AI 작성률 더 낮추기”로 한 번 더 변환하거나, ' : '') + '“' + btnL + '”에서 검출 문장에 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.' : '글의 짜임과 흐름에 AI 패턴이 남아 있으면 판정이 바로 바뀌지 않습니다. 검출 문장을 눌러 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.')
       : ab && ab.key === 'risk' ? (pro && S.pass ? '“AI 작성률 더 낮추기”로 한 번 더 변환하면 AI 작성률이 더 내려갑니다. ' : '') + '남은 검출 문장은 “' + btnL + '”에서 보고, 눌러서 직접 고쳐 쓸 수 있습니다.' : '';
-    var tags = '<li class="on">휴머나이징</li>' + (pro ? '<li>말투 자동 · ' + (TN || '원문 그대로') + '</li>' : '') + (F.variant ? '<li>버전 ' + (F.variant + 1) + '</li>' : '') + (d < 0 ? '<li>바꾼 곳 <b>' + changes + '</b></li>' : '');   // 2026.12.18 숫자가 내려가지 않으면 바꾼 곳 수는 보이지 않음
+    var tags = '<li class="on">휴머나이징</li>' + (pro ? '<li>말투 자동 · ' + (TN || '원문 그대로') + '</li>' : '') + (F.variant ? '<li>버전 ' + (F.variant + 1) + '</li>' : '') + '<li>원문 최대한 유지</li>';   // 2026.12.18 대표: 바꾼 곳 수 대신 '원문 최대한 유지'
     var f = F.facts, facts = '<div class="hz7-facts2' + (f.missing.length ? ' bad' : '') + '">' + ico(f.missing.length ? 'alert' : 'check') + '<span>' + (f.missing.length ? '원문의 숫자와 인용 가운데 ' + lbl + '에서 찾지 못한 것: ' + esc(f.missing.join(', ')) + '. 꼭 대조해 주세요.' : f.total ? '원문의 숫자, 인용, 고유명사 ' + f.total + '개를 그대로 지켰습니다.' : '바꾸면 안 되는 숫자나 인용이 없는 글입니다.') + '</span></div>';
     var arrow = '<span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>' + (d ? '<b class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '%p</b>' : '') + '</span>';
     out.innerHTML = '<div class="hz7-res hz9">' + paidBar() + '<section class="hz9-cmp ' + (ab ? bandCls(ab.key) : 'is-n') + '"><div class="hz9-cmp-h"><ul class="hz9-tagl">' + tags + '</ul><h2>' + h2 + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + dlTop(F) + '</div>' +
