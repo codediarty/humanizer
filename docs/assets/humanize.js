@@ -469,7 +469,7 @@
     row.classList.remove('hz42-cue'); void row.offsetWidth; row.classList.add('hz42-cue');
     setTimeout(function () { row.classList.remove('hz42-cue'); }, 2600);
     try { var r = row.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 10) row.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); } catch (e) { /* 그대로 */ }
-    stat((why === 'file' ? '파일에서 글을 꺼냈습니다. ' : '글을 넣었습니다. ') + '시작 단추를 누르면 시작합니다.');
+    stat((why === 'file' ? '파일에서 글을 꺼냈습니다. ' : '글을 넣었습니다. ') + '시작 버튼을 누르면 시작합니다.');
   }
   ta.addEventListener('paste', function (e) {
     var cd = e.clipboardData, f = cd && cd.files && cd.files[0];
@@ -844,8 +844,8 @@
   function need(t) {   // 13.24 넣은 글이 없으면: 파일 먼저(올리기 단추를 안내 안에), 터치 화면은 글 칸에 커서를 두지 않음(자판이 안내를 가림)
     if (String(t).replace(/\s+/g, '')) return true;
     collapse(false);
-    out.innerHTML = '<div class="hz7-err hz20-need"><b>검사할 파일을 먼저 넣어 주세요</b><span>한글, 워드, PDF 파일을 올리거나 글을 붙여 넣은 뒤 검사 단추를 누르면 바로 검사합니다.</span>' + (fileIn ? '<div class="row"><button class="btn btn-p btn-s" type="button" data-act="pick">' + ico('upload') + '<span>파일 올리기</span></button></div>' : '') + '</div>';
-    stat('검사할 파일을 먼저 넣어 주세요. 파일을 올리거나 글을 붙여 넣은 뒤 검사 단추를 누르면 바로 검사합니다.');
+    out.innerHTML = '<div class="hz7-err hz20-need"><b>검사할 파일을 먼저 넣어 주세요</b><span>한글, 워드, PDF 파일을 올리거나 글을 붙여 넣은 뒤 검사 버튼을 누르면 바로 검사합니다.</span>' + (fileIn ? '<div class="row"><button class="btn btn-p btn-s" type="button" data-act="pick">' + ico('upload') + '<span>파일 올리기</span></button></div>' : '') + '</div>';
+    stat('검사할 파일을 먼저 넣어 주세요. 파일을 올리거나 글을 붙여 넣은 뒤 검사 버튼을 누르면 바로 검사합니다.');
     var touch = window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches, el = (touch && out.querySelector('[data-act="pick"]')) || ta;
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     return false;
@@ -1333,7 +1333,7 @@
     if (cur.length > HELP_MAX) return sugMsg('도우미는 ' + HELP_MAX + '자까지의 문장에 씁니다.');
     sugMsg('바꿀 표현을 찾는 중…');
     call('am.style', { text: cur, mode: 'fix', tone: toneFor(), pass: S.pass }, 40000).then(function (r) {
-      if (!r.text || r.text === cur) return sugMsg('이 문장에서 자동으로 바꿀 표현을 찾지 못했습니다. 아래 단추로 내 경험이나 사실, 생각을 더해 직접 고쳐 보세요.');
+      if (!r.text || r.text === cur) return sugMsg('이 문장에서 자동으로 바꿀 표현을 찾지 못했습니다. 아래 버튼으로 내 경험이나 사실, 생각을 더해 직접 고쳐 보세요.');
       var g = $('#hzSug'); if (!g) return;
       g.innerHTML = '<div class="hz7-cand"><button type="button" data-cand="' + esc(r.text) + '">' + esc(r.text) + '<small>도우미 제안 · 눌러서 넣기</small></button></div>' + ((r.applied || []).length ? '<ul>' + r.applied.slice(0, 4).map(function (a) { return '<li><b>' + esc(a.why || CAT[a.cat] || '바꾼 표현') + '</b>' + (a.from ? '<s>' + esc(a.from) + '</s> → ' : '') + esc(a.to || '(뺌)') + '</li>'; }).join('') + '</ul>' : '');
     }).catch(function (e) { sugMsg((e && e.message) || '도우미가 답하지 않았습니다. 잠시 뒤 다시 시도해 주세요.'); });
@@ -1344,7 +1344,7 @@
     sugMsg('다시 쓰는 중…');
     call('am.humanize', { text: cur, alts: 1, tone: toneFor(), pass: S.pass }, 90000).then(function (r) {
       var g = $('#hzSug'); if (!g) return;
-      if (!(r.alts || []).length) return sugMsg('이 문장에서 다르게 쓸 곳을 찾지 못했습니다. 아래 단추로 내 경험이나 사실, 생각을 더해 직접 고쳐 보세요.');
+      if (!(r.alts || []).length) return sugMsg('이 문장에서 다르게 쓸 곳을 찾지 못했습니다. 아래 버튼으로 내 경험이나 사실, 생각을 더해 직접 고쳐 보세요.');
       g.innerHTML = '<div class="hz7-cand">' + (r.alts || []).map(function (a) { return '<button type="button" data-cand="' + esc(a.text) + '">' + esc(a.text) + '<small>' + (a.missing && a.missing.length ? '원문의 ' + esc(a.missing.join(', ')) + josa(a.missing[a.missing.length - 1], '이', '가') + ' 빠졌습니다. 원문과 대조하세요.' : '후보 · 눌러서 넣은 뒤 내 말로 고치세요') + '</small></button>'; }).join('') + '</div>';
     }).catch(function (e) { sugMsg((e && e.message) || '후보를 받지 못했습니다.'); });
   }
@@ -1798,7 +1798,7 @@
     cv.classList.remove('in'); cv.classList.add('out');
     setTimeout(function () { if (cv.parentNode) cv.parentNode.removeChild(cv); if (!stageEl) document.documentElement.classList.remove('hz42-on'); }, RM ? 0 : 320);
   }
-  function bothPdfT() { return S.bothPdf === 'chk' ? '진행 중' : S.bothPdf === 'ok' ? 'PDF 저장 완료' : S.bothPdf === 'ready' ? 'PDF 준비 완료' : S.bothPdf === 'fail' ? 'PDF는 끝난 뒤 단추로' : 'PDF 저장 중'; }
+  function bothPdfT() { return S.bothPdf === 'chk' ? '진행 중' : S.bothPdf === 'ok' ? 'PDF 저장 완료' : S.bothPdf === 'ready' ? 'PDF 준비 완료' : S.bothPdf === 'fail' ? 'PDF는 끝난 뒤 버튼으로' : 'PDF 저장 중'; }
   function bothTrk() {
     if (!S.both) return '';
     var p2 = S.both === 2;
@@ -1813,7 +1813,7 @@
     (function wait() { if (S.bothPdf === 'run' && Date.now() - w0 < 20000) { setTimeout(wait, 500); return; } setTimeout(function () {   // 두 번째 파일이 '준비 완료 · 다운로드' 줄로 떴으면(크롬 여러 파일 막기) 그 줄이 안내를 맡음
       if (document.getElementById('hzDlReady')) return;
       var p = S.bothPdf;
-      toast(p === 'ok' ? '개선 문서와 그 상세 결과서 PDF, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선 문서를 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선 문서를 내려받았어요. 상세 결과서 PDF는 결과 화면의 결과서 단추로 받아 주세요.' : '개선 문서를 내려받았어요. 다운로드 폴더를 확인해 주세요.');
+      toast(p === 'ok' ? '개선 문서와 그 상세 결과서 PDF, 파일 두 개를 내려받았어요. 다운로드 폴더를 확인해 주세요.' : p === 'run' ? '개선 문서를 내려받았어요. 상세 결과서 PDF도 곧 준비돼요.' : p === 'fail' ? '개선 문서를 내려받았어요. 상세 결과서 PDF는 결과 화면의 결과서 버튼으로 받아 주세요.' : '개선 문서를 내려받았어요. 다운로드 폴더를 확인해 주세요.');
     }, 600); })();
   }
   (function () {
@@ -2021,7 +2021,7 @@
   function pdfName(M) { var b = String(S.docName || '').replace(/\.[a-z0-9]+$/i, '').replace(/_개선본$/, '').trim().slice(0, 60) || CERT_B.ko; return b + ((M && M.fix) || (S.src && S.src.applied) ? '_개선본' : '') + '_AI작성률검사_결과확인서.pdf'; }   // 2026.12.03 개선한 글을 새로 상세 검사한 결과서는 이름에 '_개선본'
   function pdfGet(auto, M0) {   // 결과확인서 PDF 파일 내려받기. 못 받으면 예전 인쇄 창(report). M0: 다듬은 결과 칸의 바꾼 글 판정(2026.12.02 23:1x)
     var M = M0 || S.res; if (!M || !M.full) return;
-    var fb = function () { if (S.bothPdf === 'run' && !M0) { S.bothPdf = 'fail'; bothMark(); return; } if (auto && M0) { toast('상세 결과서 PDF를 저절로 받지 못했어요. 상세 결과서 다운로드 단추를 눌러 주세요.'); return; } if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 저절로 받기(개선한 글)가 안 되면 화면은 그대로 두고 알림만   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
+    var fb = function () { if (S.bothPdf === 'run' && !M0) { S.bothPdf = 'fail'; bothMark(); return; } if (auto && M0) { toast('상세 결과서 PDF를 저절로 받지 못했어요. 상세 결과서 다운로드 버튼을 눌러 주세요.'); return; } if (M0 && S.fx && S.fx.after === M0) useFix(); if (S.res === M) report(); else toast('결과확인서 PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); };   // 저절로 받기(개선한 글)가 안 되면 화면은 그대로 두고 알림만   // 못 받으면 예전처럼 인쇄 창(다듬은 결과면 바꾼 글 결과로 옮긴 뒤)
     var key = (M.cn || '') + '|' + (M.chars || 0), name = M0 ? pdfName().replace(/(_개선본)?_AI작성률검사_결과확인서\.pdf$/, '_개선본_AI작성률검사_결과확인서.pdf') : pdfName(M);   // 2026.12.03 개선한 글의 결과서는 이름에 '_개선본'
     if (PDFS[key]) { if (saveAs(PDFS[key], name, '상세 결과서 PDF')) toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); return; }
     if (!S.pass || !window.fetch || !window.Blob || !window.Promise) { fb(); return; }
@@ -2037,7 +2037,7 @@
         if (!r || !r.ok || !r.b64) throw r || new Error('pdf');
         PDFS[key] = b64Blob(r.b64, 'application/pdf');
         var sv = saveAs(PDFS[key], name, '상세 결과서 PDF'); if (S.bothPdf === 'run' && !M0) { S.bothPdf = sv ? 'ok' : 'ready'; bothMark(); }   // 2026.12.03 한 번에: 진행 창 줄
-        if (sv) { toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); stat('결과확인서 PDF를 내려받았습니다'); } else stat('결과확인서 PDF가 준비됐습니다. 다운로드 단추를 눌러 받아 주세요');
+        if (sv) { toast('결과확인서 PDF를 내려받았어요. 다운로드 폴더를 확인해 주세요.'); stat('결과확인서 PDF를 내려받았습니다'); } else stat('결과확인서 PDF가 준비됐습니다. 다운로드 버튼을 눌러 받아 주세요');
       })
       .catch(function () { var o = document.querySelector('.hz-toast'); if (o && o.parentNode) o.parentNode.removeChild(o); fb(); })
       .then(function () { PDF_RUN = null; busy(false); });
@@ -2157,7 +2157,7 @@
     nd.innerHTML = '<span class="t">이 글(' + n2(N.len) + '자) ' + esc(N.what) + (N.old ? ' · 새 코드로' : '') + '</span><b class="v">' + tk(N.need) + '토큰</b>' +
       (N.old ? '<span class="r">지금 코드에 남은 토큰 <b>' + tk(N.old.left) + '</b> · 지금 코드로는 이 글에 <b>' + tkw(N.old.need) + '</b>이 듭니다. 새로 충전한 토큰은 새 코드로 메일로 오고, 새 코드로는 이 글에 <b>' + tkw(N.need) + '</b>이 듭니다.</span>' : '') +
       '<span class="r">' + (left >= 0 ? tk(p.cr) + '토큰 충전이면 ' + (chk ? '검사하고' : '다듬고') + ' <b>' + tkw(left) + '</b>이 남아요.' : tk(p.cr) + '토큰 충전으로는 ' + tk(-left) + '토큰이 모자라요. 더 큰 충전을 골라 주세요.') +
-      (chk ? (!S.intent ? '' : payReady() ? ' 결제하면 이 화면에서 바로 이어서 ' + doW + ' 드립니다.' : ' 메일의 단추를 누르거나 코드를 넣으면 이 글을 바로 이어서 ' + doW + ' 드립니다.') : S.intent && payReady() ? ' 결제하면 이 화면에서 바로 이어서 ' + doW + ' 드립니다.' : ' 넉넉하게 충전하고 반복 변환할수록 AI 작성률을 더욱 강력하게 낮출 수 있습니다.') + '</span>';
+      (chk ? (!S.intent ? '' : payReady() ? ' 결제하면 이 화면에서 바로 이어서 ' + doW + ' 드립니다.' : ' 메일의 버튼을 누르거나 코드를 넣으면 이 글을 바로 이어서 ' + doW + ' 드립니다.') : S.intent && payReady() ? ' 결제하면 이 화면에서 바로 이어서 ' + doW + ' 드립니다.' : ' 넉넉하게 충전하고 반복 변환할수록 AI 작성률을 더욱 강력하게 낮출 수 있습니다.') + '</span>';
     nd.hidden = false;
   }
   function openBuy(pid, why, opt) {
@@ -2250,12 +2250,12 @@
         if (r.pay && payReady()) return startPay(r, mail, msg, btn);
         sset('am_buy_mail', mail);
         var link = r.link || shopLink(pid), when = r.topup ? '지금 코드에 토큰을 더해 드립니다.' : '적어 주신 메일(' + mail + ')로 토큰 코드를 보내 드립니다.';
-        var guide = link ? '아래 단추를 누르면 공식 결제처 성균관컨설팅 결제 페이지가 새 창으로 열립니다. 회원가입 없이 결제하고, 주문자 이메일은 적어 주신 메일(' + mail + ')로 해 주세요. 결제가 확인되면 영업일 하루 안에 ' + (r.topup ? when : '같은 메일로 토큰 코드를 보내 드립니다.') : (r.payGuide || ('담당자가 주문을 확인하고 영업일 하루 안에 적어 주신 메일(' + mail + ')로 성균관컨설팅 결제 방법(카드 · 계좌이체)을 안내해 드립니다. 결제가 확인되면 영업일 하루 안에 ' + (r.topup ? when : '같은 메일로 토큰 코드를 보내 드립니다.') + ' 메일이 오지 않으면 스팸함을 확인하거나 token@humanizer.co.kr로 주문 번호를 보내 주세요.'));
+        var guide = link ? '아래 버튼을 누르면 공식 결제처 성균관컨설팅 결제 페이지가 새 창으로 열립니다. 회원가입 없이 결제하고, 주문자 이메일은 적어 주신 메일(' + mail + ')로 해 주세요. 결제가 확인되면 영업일 하루 안에 ' + (r.topup ? when : '같은 메일로 토큰 코드를 보내 드립니다.') : (r.payGuide || ('담당자가 주문을 확인하고 영업일 하루 안에 적어 주신 메일(' + mail + ')로 성균관컨설팅 결제 방법(카드 · 계좌이체)을 안내해 드립니다. 결제가 확인되면 영업일 하루 안에 ' + (r.topup ? when : '같은 메일로 토큰 코드를 보내 드립니다.') + ' 메일이 오지 않으면 스팸함을 확인하거나 token@humanizer.co.kr로 주문 번호를 보내 주세요.'));
         var pk2 = prod(pid), crOld = !!(S.info && S.info.credit && S.info.credit.crWon && S.info.credit.crWon !== TW && !/^1\.[3-9]|^[2-9]/.test(String(S.info.v || '')));
         buyBody.innerHTML = '<h2 id="hzBuyT" tabindex="-1">주문이 접수되었습니다</h2><div class="hz7-done"><p class="no">주문 번호<b>' + esc(r.id) + '</b></p><p>' + (r.name ? esc(r.name) : pk2 ? tk(pk2.cr) + '토큰' : '토큰') + (r.topup ? ' 충전' : '') + ' · ' + n2(r.price) + '원(부가세 포함)</p><div class="guide">' + esc(guide) + '</div>' +
           (crOld && pk2 ? '<p class="hz7-dlg-n">메일에는 예전 단위(크레딧)로 ' + n2(Math.round(pk2.cr * TW / S.info.credit.crWon)) + '크레딧이라고 적혀 갈 수 있어요. ' + n2(Math.round(TW / S.info.credit.crWon)) + '크레딧이 1토큰이라 ' + tk(pk2.cr) + '토큰과 같습니다.</p>' : '') +
           (link ? '<a class="btn btn-p btn-l" href="' + esc(link) + '" target="_blank" rel="noopener">성균관컨설팅에서 결제하기</a>' : '') +
-          (r.topup ? '<p class="hz7-dlg-n">충전되면 메일로 알려 드립니다. 코드는 그대로 쓰면 됩니다.</p>' : '<p class="hz7-dlg-n">이 창을 열어 두면 코드를 받은 뒤 ‘코드 넣기’로 바로 이어서 할 수 있어요. 창을 닫았다면 메일의 단추로 이 페이지를 열고 글을 다시 넣어 주세요.</p><button class="btn btn-g" type="button" data-code>코드를 받았어요 · 코드 넣기</button>') + '<p class="msg on ok" role="status">주문이 접수되었습니다. 주문 번호 ' + esc(r.id) + '</p></div>';
+          (r.topup ? '<p class="hz7-dlg-n">충전되면 메일로 알려 드립니다. 코드는 그대로 쓰면 됩니다.</p>' : '<p class="hz7-dlg-n">이 창을 열어 두면 코드를 받은 뒤 ‘코드 넣기’로 바로 이어서 할 수 있어요. 창을 닫았다면 메일의 버튼으로 이 페이지를 열고 글을 다시 넣어 주세요.</p><button class="btn btn-g" type="button" data-code>코드를 받았어요 · 코드 넣기</button>') + '<p class="msg on ok" role="status">주문이 접수되었습니다. 주문 번호 ' + esc(r.id) + '</p></div>';
         var hT = $('#hzBuyT'); if (hT) { try { hT.focus({ preventScroll: true }); } catch (eF) { hT.focus(); } }
       }).catch(function (e2) { btn.disabled = false; say(msg, (e2 && e2.message) || '주문을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); });
       return;
@@ -2301,8 +2301,8 @@
       return call('am.pass', { pass: S.pass }, 20000).then(function (p) { S.ps = p.pass; renderPass(); }).catch(function () { renderPass(); }).then(function () {
         if (d && d.act) S.intent = d.act;
         if (resume()) return;
-        if (String(ta.value || '').replace(/\s+/g, '')) { out.innerHTML = paidBar() + '<div class="hz7-prog"><b>토큰이 준비되었습니다</b><p>넣어 둔 글은 그대로 있습니다. 시작 단추를 누르면 시작합니다. AI 작성률 검사는 무료이고, 휴머나이징과 ' + RPT + '는 남은 토큰에서 빠집니다.</p></div>'; readyCue('pay'); return; }   // 13.42 결제 뒤에도 단추를 눌러야 시작
-        out.innerHTML = paidBar() + '<div class="hz7-prog"><b>토큰이 준비되었습니다</b><p>검사할 글을 넣고 단추를 누르면 AI 작성률은 무료로 검사하고, 휴머나이징과 ' + RPT + '(모든 문장 위치 · PDF)는 남은 토큰에서 빠집니다.</p></div>';
+        if (String(ta.value || '').replace(/\s+/g, '')) { out.innerHTML = paidBar() + '<div class="hz7-prog"><b>토큰이 준비되었습니다</b><p>넣어 둔 글은 그대로 있습니다. 시작 버튼을 누르면 시작합니다. AI 작성률 검사는 무료이고, 휴머나이징과 ' + RPT + '는 남은 토큰에서 빠집니다.</p></div>'; readyCue('pay'); return; }   // 13.42 결제 뒤에도 단추를 눌러야 시작
+        out.innerHTML = paidBar() + '<div class="hz7-prog"><b>토큰이 준비되었습니다</b><p>검사할 글을 넣고 버튼을 누르면 AI 작성률은 무료로 검사하고, 휴머나이징과 ' + RPT + '(모든 문장 위치 · PDF)는 남은 토큰에서 빠집니다.</p></div>';
       });
     }).catch(function (e) {
       cleanUrl();
