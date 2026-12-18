@@ -1686,13 +1686,13 @@
     if (F.applied.length) tabs.push(['why', '바꾼 이유 ' + F.applied.length]);
     if (!pro && F.left.length) tabs.push(['left', '직접 손볼 곳 ' + F.left.length]);
     var d = A.rate - F.beforeRate, TN = { plain: '한다체', polite: '해요체', formal: '습니다체' }[F.tone] || '', ab = A.band;
-    var h2 = d < 0 ? 'AI 작성률 ' + (-d) + '%p 감소' : d > 0 ? 'AI 작성률 ' + d + '%p 증가' : changes ? 'AI 작성률 변화 없음' : '바꿀 곳이 거의 없었습니다';   // 2026.12.03 대표 표
+    var h2 = d < 0 ? 'AI 작성률 ' + (-d) + '%p 감소' : d > 0 ? 'AI 작성률 ' + d + '%p 증가' : changes ? '개선한 문서를 카피킬러에서 확인해 보세요' : '바꿀 곳이 거의 없었습니다';   // 2026.12.03 대표 표 · 2026.12.18 대표: '변화 없음' 대신 카피킬러에서 확인해 보라는 말(바꾼 곳 수 · 안전 구간은 말하지 않음)
     var rs = ab ? (ab.why || []).map(whyMain).join(', ') : '';
     var seg = A.segN ? 'AI 검출 구간 ' + n2(A.segAi || 0) + '/' + n2(A.segN) : '';   // 2026.12.03 대표: 'AI 검출 구간 19/110 · 추가 개선 가능'
-    var sub = !ab || ab.key === 'short' ? '' : (seg ? seg + ' · ' : '') + (ab.key === 'safe' ? 'AI 작성률 ' + J.RISK_RATE + '% 미만' : '추가 개선 가능');
+    var sub = !d && changes ? '검사기마다 AI 문장을 판단하는 기준이 달라, 결과가 다르게 나올 수 있어요.' : !ab || ab.key === 'short' ? '' : (seg ? seg + ' · ' : '') + (ab.key === 'safe' ? 'AI 작성률 ' + J.RISK_RATE + '% 미만' : '추가 개선 가능');   // 2026.12.18 숫자가 그대로면 이 한 줄만
     var tip = ab && ab.key === 'unfit' ? (pro ? '아직 AI 패턴이 남아 있습니다. ' + (S.pass ? '“AI 작성률 더 낮추기”로 한 번 더 변환하거나, ' : '') + '“' + btnL + '”에서 검출 문장에 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.' : '글의 짜임과 흐름에 AI 패턴이 남아 있으면 판정이 바로 바뀌지 않습니다. 검출 문장을 눌러 내 경험이나 생각, 구체적인 예를 더해 고쳐 쓰세요.')
       : ab && ab.key === 'risk' ? (pro && S.pass ? '“AI 작성률 더 낮추기”로 한 번 더 변환하면 AI 작성률이 더 내려갑니다. ' : '') + '남은 검출 문장은 “' + btnL + '”에서 보고, 눌러서 직접 고쳐 쓸 수 있습니다.' : '';
-    var tags = '<li class="on">휴머나이징</li>' + (pro ? '<li>말투 자동 · ' + (TN || '원문 그대로') + '</li>' : '') + (F.variant ? '<li>버전 ' + (F.variant + 1) + '</li>' : '') + '<li>바꾼 곳 <b>' + changes + '</b></li>';
+    var tags = '<li class="on">휴머나이징</li>' + (pro ? '<li>말투 자동 · ' + (TN || '원문 그대로') + '</li>' : '') + (F.variant ? '<li>버전 ' + (F.variant + 1) + '</li>' : '') + (d < 0 ? '<li>바꾼 곳 <b>' + changes + '</b></li>' : '');   // 2026.12.18 숫자가 내려가지 않으면 바꾼 곳 수는 보이지 않음
     var f = F.facts, facts = '<div class="hz7-facts2' + (f.missing.length ? ' bad' : '') + '">' + ico(f.missing.length ? 'alert' : 'check') + '<span>' + (f.missing.length ? '원문의 숫자와 인용 가운데 ' + lbl + '에서 찾지 못한 것: ' + esc(f.missing.join(', ')) + '. 꼭 대조해 주세요.' : f.total ? '원문의 숫자, 인용, 고유명사 ' + f.total + '개를 그대로 지켰습니다.' : '바꾸면 안 되는 숫자나 인용이 없는 글입니다.') + '</span></div>';
     var arrow = '<span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>' + (d ? '<b class="' + (d < 0 ? 'dn' : 'up') + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '%p</b>' : '') + '</span>';
     out.innerHTML = '<div class="hz7-res hz9">' + paidBar() + '<section class="hz9-cmp ' + (ab ? bandCls(ab.key) : 'is-n') + '"><div class="hz9-cmp-h"><ul class="hz9-tagl">' + tags + '</ul><h2>' + h2 + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + dlTop(F) + '</div>' +
